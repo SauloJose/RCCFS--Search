@@ -1,0 +1,1187 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,brazil]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+% keep the IEEEtran caption style: subcaption would otherwise replace it
+\makeatletter
+\let\IEEEtranmakecaption\@makecaption
+\makeatother
+\usepackage[font=footnotesize]{subcaption}
+\makeatletter
+\let\@makecaption\IEEEtranmakecaption
+\makeatother
+\usepackage{textcomp}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning, arrows.meta, fit, calc, babel}
+
+% ---- Português: nomes no padrão IEEE --------------------------------
+\addto\captionsbrazil{%
+  \renewcommand{\abstractname}{Resumo}%
+  \renewcommand{\figurename}{Fig.}%
+  \renewcommand{\tablename}{TABELA}%
+  \renewcommand{\appendixname}{Apêndice}%
+  \renewcommand{\refname}{Referências}%
+}
+\def\IEEEkeywordsname{Palavras-chave}
+% as strings de busca usam aspas retas; desliga o atalho " do babel
+\AtBeginDocument{\shorthandoff{"}}
+% decimal com vírgula nos eixos e rótulos do pgfplots
+\pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={.}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+
+% ---- Architecture panels: free slots for the figures -------------------
+\newcommand{\archw}{0.48\textwidth}
+\newcommand{\archimg}[1]{\IfFileExists{#1}%
+  {\includegraphics[width=\linewidth]{#1}}%
+  {\fbox{\parbox[c][3.8cm][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize\texttt{#1}}}}}
+
+% Grupos de termos (idênticos nas três bases). Aspas retas de propósito.
+\newcommand{\grpA}{("multi-robot" OR "multirobot" OR "multiple robots" OR "robot swarm" OR "robot swarms" OR "swarm robotics" OR "robot fleet" OR "robot fleets" OR "fleet of robots" OR "robot team" OR "robot teams" OR "heterogeneous robots" OR "UAV swarm" OR "UAV swarms" OR "multi-UAV" OR "AGV fleet" OR "AGV fleets" OR "multi-AGV" OR ("multi-agent" AND (robot OR robots OR robotic)))}
+\newcommand{\grpB}{("communication network" OR "communication networks" OR "wireless network" OR "wireless networks" OR "network latency" OR "communication latency" OR "packet loss" OR QoS OR "quality of service" OR "time-sensitive networking" OR TSN OR middleware OR "ROS 2" OR ROS2 OR "data distribution service" OR Zenoh OR MANET OR FANET OR 5G OR 6G OR URLLC OR "delay-tolerant")}
+\newcommand{\grpC}{("edge computing" OR "fog computing" OR "cloud robotics" OR "fog robotics" OR "mobile edge computing" OR "computation offloading" OR "task offloading" OR "cloud-edge" OR "edge-cloud" OR "computing continuum" OR "device-edge-cloud" OR "cyber-physical continuum" OR "swarm computing" OR "digital twin" OR "digital twins" OR "digital shadow" OR "digital shadows" OR "cyber-physical" OR "hardware-in-the-loop" OR "hardware in the loop" OR "co-simulation")}
+\newcommand{\grpH}{(heterogeneous OR heterogenous OR "UAV-UGV" OR "UGV-UAV" OR "air-ground" OR "aerial-ground" OR "mixed fleet" OR "mixed fleets")}
+\newenvironment{qbox}{\par\begingroup\ttfamily\tiny\raggedright\setlength{\parindent}{0pt}}{\par\endgroup\smallskip}
+
+\begin{document}
+
+\title{Coordenação de Sistemas Multirrobôs no Continuum Físico-Cibernético: Uma Revisão Taxonômica}
+
+\author{Saulo~Jos\'{e}~Almeida~Silva
+        e~Danilo~Freire~de~Souza~Santos%
+\thanks{S. J. A. Silva é do Programa de Pós-Graduação em Engenharia Elétrica, Universidade Federal de Campina Grande (UFCG), Campina Grande, Brasil (e-mail: saulo.jose.silva@ee.ufcg.edu.br).}%
+\thanks{D. F. S. Santos é do Departamento de Engenharia Elétrica, Universidade Federal de Campina Grande (UFCG), Campina Grande, Brasil (e-mail: danilo.santos@dee.ufcg.edu.br).}}
+
+\markboth{Redes de Comunicação para Sistemas Ciberfísicos -- Relatório Final, UFCG, novembro de~2026}%
+{Silva e Santos: Coordenação de Sistemas Multirrobôs no Continuum Físico-Cibernético}
+
+\maketitle
+
+\begin{abstract}
+Coordenar uma frota de múltiplos robôs fecha uma malha de realimentação sobre uma rede de comunicação. O que os robôs conseguem fazer juntos depende de seus algoritmos, mas também de onde a computação é executada, de como os enlaces sem fio e o middleware transportam o estado e de haver ou não uma contraparte virtual que acompanhe a equipe física. Esta revisão examina essa interação, como um problema de redes para sistemas ciberfísicos, ao longo do continuum que vai do hardware embarcado, passando por nós de borda e névoa, até a nuvem. Apresentamos a RC-SCF, uma taxonomia que separa a coordenação organizacional (escopo e decisão) da infraestrutura que a sustenta (processamento, modelo digital e comunicação), e a aplicamos em uma revisão rápida adaptada do PRISMA 2020. Dos 11.563 registros recuperados na Scopus, na IEEE Xplore e na Web of Science (2020--2026), exportamos os mais citados por string de busca e por base, ordenamos 758 candidatos por relevância lexical, atualidade e densidade de citações e classificamos os 46 artigos primários de periódico situados até o corte dos 50 primeiros. O corpus é centrado na borda (91,3\% Borda/Névoa, 87,0\% Robô, 21,7\% Nuvem), depende de enlaces de infraestrutura (87,0\%) e é avaliado principalmente por simulação (67,4\%, contra 13,0\% em hardware físico). Ele se divide em estudos de computação de borda aérea, que otimizam recursos de rádio e de computação, mas não nomeiam nenhum middleware robótico, e em outros estudos de robótica, que reúnem todas as pilhas de middleware e validações em hardware. Comparamos as tecnologias habilitadoras, identificamos oito padrões arquiteturais, discutimos os resultados no continuum físico-cibernético e apresentamos os problemas em aberto.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Computação de borda e nuvem, continuum físico-cibernético, gêmeo digital, middleware, redes de comunicação, revisão sistemática da literatura, sistemas ciberfísicos, sistemas multirrobôs, taxonomia.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introdução}
+\IEEEPARstart{S}{istemas} multirrobôs (MRS, do inglês \textit{multi-robot systems}) são equipes de robôs que cooperam para atingir objetivos que uma única máquina não conseguiria alcançar sozinha, ou alcançaria apenas lentamente e com pouca tolerância a falhas~\cite{verma2021multi, rizk2019cooperative}. Paralelismo, redundância e capacidades complementares tornaram essas equipes atraentes em muitos domínios, entre eles a logística de armazéns e fábricas~\cite{vargheseHybridCoordinationFramework2026, marahMADTwinFrameworkMultiagent2024}, a montagem e a construção colaborativas~\cite{ooDigitalTwinenabledMultirobot2025, z.liuConstrucTwinDigitalTwinDriven2026}, a inspeção de ativos industriais~\cite{kivrakCyberphysicalSystemArchitecture2024}, o mapeamento colaborativo~\cite{lajoieSwarmSLAMSparseDecentralized2024, liuEdgeAssistedMultiRobotVisualInertial2025}, a busca e a exploração cooperativas~\cite{caoAAVSwarmCooperative2025, j.chenSLEI3DSimultaneousExploration2026} e a saúde~\cite{m.adilEffectiveCommunicationManagement01Feb.12026}. Uma linha de trabalho paralela usa frotas de veículos aéreos não tripulados (VANTs) não como executores, mas como infraestrutura voadora, atuando como retransmissores, estações-base ou nós de computação para usuários em solo~\cite{zhaoMultiAgentDeepReinforcement2022, juMultiUAVAssistedTask2024, tanMultiUAVEnabledCollaborativeEdge2024}.
+
+Muitas dessas equipes são heterogêneas: plataformas aéreas e terrestres~\cite{denguirGenericFrameworkMission2024, j.chenSLEI3DSimultaneousExploration2026}, robôs com capacidades desiguais de sensoriamento e computação~\cite{yuJointCooperativeComputation2024} e até operadores humanos~\cite{wangTransferReinforcementLearning2025, tongGNNLLMHybridCognitive2026} trabalham lado a lado, cada um contribuindo com o que falta aos demais~\cite{rizk2019cooperative}. Coordenar uma equipe assim significa responder a três perguntas ao mesmo tempo: quem executa cada tarefa, como cada membro se move e como são compartilhados os recursos escassos (energia, espectro, capacidade de processamento). Durante décadas, essas questões foram estudadas principalmente como problemas algorítmicos: alocação de tarefas, planejamento de movimento e controle de formação~\cite{verma2021multi, rizk2019cooperative}.
+
+Essa visão algorítmica é incompleta para as missões atuais, que exigem percepção pesada, decisões baseadas em aprendizado~\cite{orr2023multi, zhaoMultiAgentDeepReinforcement2022} e respostas em tempo real de robôs cuja computação embarcada é limitada por peso, tamanho e energia. Por isso, parte da carga de trabalho passa para nós próximos de borda ou névoa e, quando a latência permite, para a nuvem~\cite{g.s.ramosARCogNETAerialRobot2024, liuEdgeAssistedMultiRobotVisualInertial2025, zhangTaskOffloadingUAVAssisted2025}. Os robôs também trocam informações por enlaces sem fio que oscilam, saturam ou desaparecem, sejam redes celulares~\cite{guoMultiUAVCooperativeTask2024}, Wi-Fi ou redes em malha ad hoc~\cite{mansoorFreshLookRouting2023, lajoieSwarmSLAMSparseDecentralized2024}. Middlewares e protocolos de comunicação intermedeiam essa troca~\cite{joGenerationCriticalInformation2025}, e gêmeos digitais operam cada vez mais ao lado da equipe física para planejamento, validação e interação com o operador~\cite{caoAAVSwarmCooperative2025, ooDigitalTwinenabledMultirobot2025, langasExploringSynergyHumanrobot2026}. A frota torna-se, assim, um sistema ciberfísico (CPS) distribuído, no qual a rede restringe a capacidade de resposta, a tolerância a falhas e a qualidade das decisões coordenadas~\cite{rizk2019cooperative, verma2021multi}.
+
+\subsection{Por Que a Coordenação É um Problema de Redes para CPS}
+\label{sec:netcps}
+Um CPS acopla a computação a processos físicos por meio de realimentação. Em um CPS multirrobô, essa realimentação raramente se fecha dentro de uma única máquina: um robô faz o sensoriamento, o estado atravessa um enlace, uma decisão é calculada a bordo, em um par ou em um servidor de borda ou de nuvem, e o comando ou plano precisa retornar antes que o estado físico tenha mudado demais. Cada salto acrescenta atraso e pode perder ou reordenar dados, enquanto a largura de banda, a topologia e a qualidade do enlace mudam à medida que os robôs se movem. A rede, portanto, não é um serviço ao lado do CPS, mas parte da malha que a coordenação precisa fechar. A dependência também ocorre no sentido inverso: quando VANTs atuam como retransmissores ou estações-base, seu movimento decide quem está conectado a quem, de modo que planejar uma trajetória é também projetar a rede.
+
+Isso distingue o foco deste trabalho do de uma revisão geral sobre sistemas ciberfísicos ou sobre algoritmos de coordenação. Perguntamos como a literatura trata a rede que fecha a malha de coordenação: quais middlewares e mecanismos de qualidade de serviço (QoS) a intermedeiam (RQ1), onde a computação é posicionada e, portanto, quais enlaces precisam transportar quais dados (RQ2), como os estados físico e virtual são mantidos sincronizados (RQ3), quais modos de troca, topologias e tecnologias de acesso a transportam (RQ4) e como as decisões são organizadas, o que determina quem precisa se comunicar com quem (RQ5). O objetivo deste artigo é mapear como essas escolhas são combinadas na coordenação de múltiplos robôs e avaliar em que medida o conjunto de trabalhos resultante apoia o projeto de redes para CPS.
+
+As revisões existentes tratam a computação, o acoplamento digital e a comunicação separadamente ou em parte (Seção~\ref{sec:related}). Por isso, apresentamos a \textbf{RC-SCF} (\textit{Robotic Coordination in the Cyber-Physical Continuum}, coordenação robótica no continuum físico-cibernético) e a aplicamos em uma revisão rápida adaptada do PRISMA 2020~\cite{page2021prisma}, que reduz 758 candidatos ordenados a 46 estudos primários. A Seção~\ref{sec:deviations} declara as adaptações e o que elas implicam para as evidências.
+
+\subsection{Contribuições e Organização do Artigo}
+Este artigo traz três contribuições: (i) a taxonomia RC-SCF, com cinco áreas temáticas, nove dimensões e regras operacionais de codificação; (ii) a classificação de 46 estudos primários, com um perfil de rede das duas comunidades de pesquisa neles encontradas, uma comparação de suas tecnologias de computação, decisão, comunicação, acoplamento e segurança e oito padrões arquiteturais recorrentes; e (iii) uma discussão desses resultados no continuum físico-cibernético, com implicações para o projeto de redes e problemas em aberto rastreados até o corpus. A Seção~\ref{sec:related} apresenta as revisões relacionadas e a base bibliográfica, a Seção~\ref{sec:protocol} a metodologia e a Seção~\ref{sec:taxonomy} a taxonomia. As Seções~\ref{sec:results}--\ref{sec:patterns} relatam os resultados, a Seção~\ref{sec:discussion} os discute e a Seção~\ref{sec:conclusion} conclui.
+
+%=====================================================================
+\section{Trabalhos Relacionados e Base Bibliográfica}
+\label{sec:related}
+\subsection{Revisões Relacionadas}
+\label{sec:positioning}
+Revisões iniciais trataram de prevenção de colisões~\cite{todt2000survey}, de arquiteturas de coordenação com pouca atenção ao custo de comunicação~\cite{farinelli2004multirobot} e da coordenação em equipes de robôs móveis~\cite{yan2013survey}. Mais recentemente, Verma e Ranga~\cite{verma2021multi} propuseram uma classificação de MRS em cinco dimensões e uma taxonomia de coordenação em seis dimensões, mas não modelaram explicitamente o continuum borda--nuvem. Rizk \textit{et al.}~\cite{rizk2019cooperative} formalizaram um fluxo de quatro blocos (decomposição, formação de coalizões, alocação e execução) sobre uma arquitetura Nuvem--MRS--Agente, deixando fora do escopo os protocolos de comunicação entre robôs. Orr e Dutta~\cite{orr2023multi} revisaram o aprendizado por reforço profundo multiagente (MADRL) em oito domínios de aplicação e apontaram gargalos de escalabilidade e de transferência da simulação para o real (\textit{sim-to-real}), sem um modelo de continuum. Estudos secundários recentes recuperados por nossas buscas examinam facetas específicas: roteamento em FANETs~\cite{mansoorFreshLookRouting2023}, gêmeos digitais cognitivos~\cite{lazaroiuCognitiveDigitalTwinbased2024}, sinergia humano--robô~\cite{langasExploringSynergyHumanrobot2026} e gestão da comunicação na robótica em saúde~\cite{m.adilEffectiveCommunicationManagement01Feb.12026}. Até onde sabemos, nenhum deles trata computação, acoplamento digital e comunicação em conjunto como dimensões de primeira classe da coordenação multirrobô. A Tabela~\ref{tab:surveys_comparison} contrasta as mais próximas dessas revisões com a RC-SCF.
+
+\begin{table*}[!t]
+\caption{Comparação entre revisões relacionadas e a revisão taxonômica RC-SCF proposta}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Estudo} & \textbf{Ano} & \textbf{Foco principal e domínio} & \textbf{Aspectos cobertos} & \textbf{Como este trabalho (RC-SCF) difere} \\
+\midrule
+Rizk \textit{et al.}~\cite{rizk2019cooperative} & 2019 & MRS heterogêneos cooperativos (fluxo de trabalho e coalizões) & Decomposição, formação de coalizões, alocação e execução em um modelo Nuvem--MRS--Agente & Inclui topologias de rede, enlaces sem fio e middleware como dimensões de classificação \\
+\midrule
+Verma e Ranga~\cite{verma2021multi} & 2021 & Mecanismos gerais de coordenação de MRS & Classificação de MRS em cinco dimensões e taxonomia algorítmica de coordenação em seis dimensões & Modela explicitamente o continuum Robô--Borda/Névoa--Nuvem, os níveis de acoplamento digital e as tecnologias de comunicação \\
+\midrule
+Orr e Dutta~\cite{orr2023multi} & 2023 & Aprendizado por reforço profundo multiagente (MADRL) para MRS & Formulações de aprendizado em oito domínios, escalabilidade e desafios de \textit{sim-to-real} & Abrange métodos sem aprendizado (otimização, heurísticas, negociação) e insere as decisões na infraestrutura do continuum \\
+\midrule
+Mansoor \textit{et al.}~\cite{mansoorFreshLookRouting2023} & 2023 & Protocolos de roteamento em redes ad hoc voadoras (FANETs) & Mobilidade de múltiplos VANTs, enlaces intermitentes, topologia ad hoc fluida e roteamento ciente de energia & Vai além do roteamento na camada de rede, acoplando tarefas, movimento e recursos de computação e espectro em frotas heterogêneas e camadas de borda e nuvem \\
+\midrule
+L\u{a}z\u{a}roiu \textit{et al.}~\cite{lazaroiuCognitiveDigitalTwinbased2024} & 2024 & Gêmeos digitais cognitivos e IoRT no metaverso industrial & IA generativa, XR multissensorial e fluxos de manufatura ciberfísica & Operacionaliza a escala Modelo--Sombra--Gêmeo em domínios gerais de MRS e liga o acoplamento digital às camadas de comunicação e processamento \\
+\midrule
+Lang\aa s \textit{et al.}~\cite{langasExploringSynergyHumanrobot2026} & 2026 & Equipes humano--robô (HRT) e gêmeos digitais na Indústria 5.0 & Decisão compartilhada, controle físico seguro, aprendizado de máquina e realidade mista na manufatura & Amplia o escopo da HRT fabril para frotas autônomas aéreas e terrestres, \textit{offloading} de recursos e topologias de rede em várias camadas \\
+\midrule
+Adil \textit{et al.}~\cite{m.adilEffectiveCommunicationManagement01Feb.12026} & 2026 & Gestão de comunicação e QoS na robótica em saúde & Revisão PRISMA de 7 casos de uso clínicos sobre Borda--Névoa--Nuvem com 5G, TSN e SDN/NFV & Generaliza entre domínios de aplicação e combina a análise de rede e continuum com estruturas formais de decisão, métodos e padrões arquiteturais recorrentes \\
+\midrule
+\textbf{Este trabalho (RC-SCF)} & \textbf{2026} & \textbf{Coordenação de MRS no continuum físico-cibernético, em vários domínios} & \textbf{5 áreas temáticas (escopo, decisão, processamento, modelo digital, comunicação), 9 dimensões e 8 padrões arquiteturais ($N=46$ estudos primários)} & \textbf{Unifica a coordenação organizacional com a infraestrutura de computação, acoplamento digital e comunicação sob regras operacionais de codificação} \\
+\bottomrule
+\end{tabularx}
+\label{tab:surveys_comparison}
+\end{table*}
+
+\subsection{Base Bibliográfica}
+\label{sec:bibbase}
+A revisão se apoia em dois grupos de fontes. O primeiro é a base de evidências: 46 artigos primários de periódico selecionados pelo protocolo da Seção~\ref{sec:protocol} e listados um a um no Apêndice~\ref{app:matrix}. Seu perfil é apresentado junto aos resultados (Seção~\ref{sec:corpusprofile}). O segundo é o material de apoio: as revisões acima e a declaração PRISMA 2020~\cite{page2021prisma}, nenhuma das quais é classificada ou contabilizada. Entre essas revisões, a de roteamento em FANETs~\cite{mansoorFreshLookRouting2023} e a de comunicação na saúde~\cite{m.adilEffectiveCommunicationManagement01Feb.12026} têm a rede como tema principal, cada uma para um tipo de plataforma ou domínio de aplicação. As demais abordam a coordenação em si, desde as revisões iniciais até aquelas cujo vocabulário a RC-SCF reutiliza~\cite{verma2021multi, rizk2019cooperative, orr2023multi}, ou examinam gêmeos digitais e colaboração humano--robô~\cite{lazaroiuCognitiveDigitalTwinbased2024, langasExploringSynergyHumanrobot2026}.
+
+%=====================================================================
+\section{Metodologia}
+\label{sec:protocol}
+
+\subsection{Questões de Pesquisa e Critérios de Elegibilidade}
+Cinco questões de pesquisa (RQs, do inglês \textit{research questions}) orientam a revisão:
+\begin{itemize}
+    \item \textbf{RQ1 (Middlewares):} Quais protocolos e middlewares (ROS~2, DDS, Zenoh) são usados?
+    \item \textbf{RQ2 (Processamento):} Como a computação é distribuída entre Robô, Borda/Névoa e Nuvem?
+    \item \textbf{RQ3 (Acoplamento digital):} Como os ativos virtuais e físicos são integrados (Modelo, Sombra e Gêmeo Digital)?
+    \item \textbf{RQ4 (Comunicação):} Quais modos de troca, topologias (MANET/FANET) e mecanismos de QoS são empregados?
+    \item \textbf{RQ5 (Decisão):} Quais estruturas de decisão e métodos de otimização são adotados?
+\end{itemize}
+\textbf{Inclusão (IC1--IC5):} MRS ($\ge 2$ agentes) que abordem ao menos um ramo da RC-SCF com um modelo claro de arquitetura, middleware, protocolo ou algoritmo, publicados em inglês em veículos com revisão por pares (2020--2026). \textbf{Exclusão (EC1--EC7):} sistemas de agente único (EC1); MRS sem elementos de rede ou de continuum (EC2); artigos curtos ($<4$ páginas), editoriais e pôsteres (EC3); textos inacessíveis (EC4); estudos fora da engenharia (EC5); versões redundantes (EC6); e \textit{preprints} sem revisão (EC7). As revisões, sejam as recuperadas pelas buscas~\cite{mansoorFreshLookRouting2023, lazaroiuCognitiveDigitalTwinbased2024, langasExploringSynergyHumanrobot2026, m.adilEffectiveCommunicationManagement01Feb.12026}, sejam as trazidas da literatura anterior~\cite{verma2021multi, rizk2019cooperative, orr2023multi}, servem apenas como material de apoio e não são classificadas.
+
+\subsection{Estratégia de Busca e Execução do PRISMA 2020 Adaptado}
+\label{sec:search}
+As buscas foram executadas em 6 de novembro de 2026 na Scopus (\texttt{TITLE-ABS-KEY}), na Web of Science Core Collection (\texttt{TS}) e na IEEE Xplore (título, resumo e palavras-chave), para o período 2020--2026, combinando quatro grupos de termos (mantidos em inglês, como foram usados):
+\begin{itemize}
+    \item \textbf{$N_1$ (frota robótica):} \textit{multi-robot, robot swarm, robot fleet, UAV swarm, multi-UAV, multi-AGV} e variantes.
+    \item \textbf{$N_2$ (comunicação):} \textit{wireless network, latency, QoS, TSN, middleware, ROS 2, DDS, Zenoh, MANET, FANET, 5G/6G, URLLC, delay-tolerant.}
+    \item \textbf{$N_3$ (integração ciberfísica):} \textit{edge/fog computing, cloud robotics, MEC, offloading, computing continuum, digital twin/shadow, hardware-in-the-loop, co-simulation.}
+    \item \textbf{$H$ (heterogeneidade):} \textit{heterogeneous, UAV-UGV, air-ground, mixed fleet.}
+\end{itemize}
+Três strings foram compostas: \textbf{S1} ($N_1 \land N_3$), voltada a processamento e acoplamento; \textbf{S2} ($N_1 \land N_2$), voltada à comunicação; e \textbf{S3} ($N_1 \land H \land (N_2 \lor N_3)$), voltada à heterogeneidade. Assim, um estudo pode ser recuperado por uma área da RC-SCF mesmo quando não trata das demais. O Apêndice~\ref{app:strings} apresenta as strings exatas por base.
+
+\begin{table}[!htbp]
+\caption{Retornos brutos das bases por string de busca (executadas em 06/11/2026; registros de acesso aberto entre parênteses)}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Base} & \textbf{S1} & \textbf{S2} & \textbf{S3} & \textbf{Total} & \textbf{AA} \\
+\midrule
+Scopus & 1.687 (541) & 1.977 (689) & 434 (150) & 4.098 (1.380) & 33,7\% \\
+IEEE Xplore & 1.756 (143) & 2.210 (199) & 469 (40) & 4.435 (382) & 8,6\% \\
+WoS & 1.235 (495) & 1.477 (632) & 318 (140) & 3.030 (1.267) & 41,8\% \\
+\midrule
+\textbf{Total} & \textbf{4.678} & \textbf{5.664} & \textbf{1.221} & \textbf{11.563 (3.029)} & \textbf{26,2\%} \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:raw_search}
+\end{table}
+
+A Tabela~\ref{tab:raw_search} registra 11.563 registros (26,2\% em acesso aberto). Como mostra a Fig.~\ref{fig:prisma_funnel}, exportamos os 200 registros mais citados por string e por base ($\approx 1.800$), removemos as duplicatas no Zotero, chegando a 759 registros, e excluímos um pelo EC3 (menos de quatro páginas), restando $N=758$ para a pontuação. Os $\approx$9.763 registros fora da exportação foram deixados de lado pelo corte por citações, e não julgados inelegíveis. Quatro revisões situadas até o corte dos 50 primeiros foram separadas para o posicionamento (Seção~\ref{sec:positioning}), resultando em $N=46$ estudos primários.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    scale=0.85, transform shape,
+    fun/.style={draw=black!75, thick, rounded corners=3pt, align=center, font=\footnotesize, minimum height=0.68cm}
+]
+    \node[fun, minimum width=8.9cm, fill=gray!12] (a) at (0,0) {\textbf{11.563} registros brutos identificados (Scopus, IEEE Xplore, WoS)};
+    \node[fun, minimum width=8.1cm, below=0.12cm of a, fill=gray!18] (b) {200 mais citados / string / base ($\approx$\textbf{1.800} exportados; $\approx$9.763 não)};
+    \node[fun, minimum width=7.2cm, below=0.12cm of b, fill=gray!24] (c) {\textbf{759} registros após o Zotero ($\approx$1.041 duplicatas removidas)};
+    \node[fun, minimum width=6.4cm, below=0.12cm of c, fill=gray!30] (d) {\textbf{758} candidatos pontuados após o EC3 ($<4$ p.; 1 fora)};
+    \node[fun, minimum width=5.6cm, below=0.12cm of d, fill=gray!42] (e) {\textbf{46} estudos primários (top-50; 4 revisões à parte)};
+\end{tikzpicture}
+\caption{Fluxo do PRISMA 2020 adaptado, da identificação nas bases ao corpus final da síntese. Os registros abaixo do corte da ordenação não foram avaliados quanto à elegibilidade.}
+\label{fig:prisma_funnel}
+\end{figure}
+
+\subsection{Escopo Metodológico e Desvios do PRISMA 2020}
+\label{sec:deviations}
+Usamos o PRISMA 2020 como estrutura de relato, da identificação à inclusão. Trata-se de uma revisão rápida, concluída em menos de um mês, com uma ordenação determinística no lugar da triagem manual em várias etapas; não é uma revisão sistemática exaustiva. Os desvios são:
+
+\begin{itemize}
+    \item \textbf{Exportação por citações.} A seleção de candidatos para pontuação partiu dos 200 registros mais citados por string de busca e por base, em vez de uma triagem manual de título e resumo dos 11.563 registros recuperados.
+    \item \textbf{Ordenação no lugar da triagem.} Apenas o EC3 foi aplicado mecanicamente antes da ordenação. Não houve triagem por título e resumo nem por texto completo dos 758 candidatos, de modo que não há contagens de exclusão para os demais critérios. A leitura do texto completo dos 50 primeiros separou quatro revisões (Seção~\ref{sec:positioning}); os 46 estudos primários foram todos mantidos, sem substituições.
+    \item \textbf{Mudanças após o congelamento do protocolo.} O protocolo foi congelado internamente em outubro de 2026, sem registro externo. Na execução, o corte foi ampliado de 40 para 50 registros, para aumentar a cobertura de categorias, e a ordenação por citações brutas foi substituída pela ordenação da Seção~\ref{sec:scoring}.
+    \item \textbf{Sem avaliação de qualidade ou de risco de viés} (PRISMA 2020, item 11). Um escore descritivo de qualidade com três itens, previsto no protocolo congelado, foi abandonado para manter a seleção determinística. Os sinais da ordenação não medem rigor metodológico; logo, o corpus reflete visibilidade e relevância temática, não qualidade verificada.
+    \item \textbf{Um único revisor.} A pontuação automatizada, a leitura do texto completo e a codificação foram conduzidas por um único revisor, sem métricas de concordância entre avaliadores.
+\end{itemize}
+
+As contagens da Seção~\ref{sec:results} descrevem, portanto, um recorte reprodutível e de alta visibilidade da literatura, e não um censo da área.
+
+\subsection{Pontuação Multicritério}
+\label{sec:scoring}
+Para evitar o viés de idade das citações contra estudos de 2025--2026, cada candidato $i \in \{1,\dots,758\}$ recebeu três escores normalizados por mínimo--máximo ($X_{\text{norm}} \in [0,1]$):
+\begin{enumerate}
+    \item \textbf{Relevância semântica:} similaridade de cosseno TF-IDF (n-gramas de 1 a 2 termos, sem \textit{stop words} do inglês) entre os metadados $T_i$ (título, resumo, palavras-chave) e um vetor de escopo $\vec{S}$ que codifica as RQs e os termos da RC-SCF, normalizada para $\text{Rel}_{\text{norm}}$:
+    \begin{equation}
+    \text{Escore}_{\text{TF-IDF}} = \frac{\vec{S} \cdot \vec{T}_i}{\|\vec{S}\| \|\vec{T}_i\|}.\label{eq:tfidf}
+    \end{equation}
+    \item \textbf{Atualidade:} reescala linear do ano de publicação $Y_i \in [2020, 2026]$:
+    \begin{equation}
+    \text{Rec}_{\text{norm}} = \frac{Y_i - 2020}{6}.\label{eq:rec}
+    \end{equation}
+    \item \textbf{Densidade de citações:} normalização mínimo--máximo ($\text{Cit}_{\text{norm}}$) de $\text{Cit}_{\text{ano}} = \text{Citações} / (2026 - Y_i + 1)$.
+\end{enumerate}
+O escore composto é
+\begin{equation}
+\text{Escore}_{\text{final}} = 0{,}45\,\text{Rel}_{\text{norm}} + 0{,}35\,\text{Rec}_{\text{norm}} + 0{,}20\,\text{Cit}_{\text{norm}}.\label{eq:score}
+\end{equation}
+\textbf{Sobre os pesos.} Os coeficientes foram definidos pelo julgamento dos autores para priorizar a relevância, depois a atualidade e então a densidade de citações. Não foram derivados de trabalhos anteriores nem calibrados, e o protocolo não previa análise de sensibilidade; realizamos uma posteriormente (Seção~\ref{sec:posthoc}) para ver o quanto a seleção depende dessa escolha. A ordenação é uma regra de seleção transparente e determinística, não um estimador validado de importância, e a relevância mede a sobreposição lexical com o texto de escopo dos próprios autores (Apêndice~\ref{app:score}).
+
+\textbf{Ordem dos vieses.} O peso de atualidade atua apenas sobre os candidatos que sobreviveram à exportação ordenada por citações. Um artigo recente, pouco citado e fora dos 200 primeiros de sua string e base nunca entra no conjunto; assim, a correção do viés de idade das citações é parcial e pode favorecer comunidades grandes e muito citadas, como a de MEC assistida por VANTs.
+
+Os 50 primeiros registros segundo \eqref{eq:score} (6,6\% do conjunto pontuado) continham quatro revisões, restando 46 estudos primários.
+
+\subsection{Extração de Dados e Procedimento de Codificação}
+\label{sec:extraction}
+Cada um dos 46 estudos primários foi registrado em uma planilha de codificação estruturada, com dois blocos de campos. O \textbf{bloco bibliográfico}, exportado do Zotero, contém os identificadores do registro, título, autores, ano, veículo e tipo de veículo, DOI, número de citações, número de páginas, palavras-chave dos autores e resumo. O \textbf{bloco analítico} contém (i) onze campos de vocabulário controlado, a saber, as nove dimensões da RC-SCF da Seção~\ref{sec:taxonomy} e dois descritores complementares (composição da frota e forma de validação); e (ii) quatro campos de texto livre: o middleware ou a tecnologia habilitadora, uma descrição curta da frota, uma descrição da arquitetura (camadas, papéis, enlaces e blocos algorítmicos) e um resumo de um parágrafo. As descrições de arquitetura e os resumos sustentam as Seções~\ref{sec:synthesis} e~\ref{sec:patterns}.
+
+Três convenções de codificação valem do início ao fim. Primeira, \textbf{codificação multirrótulo}: escopo, estrutura de decisão, método de decisão, camada de processamento, modo de troca, topologia e tecnologia não são exclusivos, pois um mesmo sistema pode coordenar tarefas e movimento, executar em várias camadas ou combinar enlaces; por isso, as contagens de uma dimensão podem passar de 46. Segunda, \textbf{ausência explícita}: um estudo sem contraparte virtual é codificado como \textit{Nenhuma} em integração digital, de modo que a falta de acoplamento é, ela própria, um resultado mensurável, e não um valor ausente. Terceira, \textbf{codificação baseada em evidência}: um subnível só é atribuído quando o artigo o declara ou o representa claramente (uma camada só é codificada se a carga de trabalho for de fato executada nela, e não apenas mencionada), e o middleware só é registrado quando nomeado pelos autores.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 0.45cm,
+    mainbox/.style={
+        rectangle, rounded corners=4pt, draw=black!80, thick,
+        fill=gray!35, font=\bfseries\sffamily\small,
+        minimum width=7.8cm, minimum height=0.85cm, align=center
+    },
+    subbox/.style={
+        rectangle, rounded corners=4pt, draw=black!80, thick,
+        fill=gray!22, font=\bfseries\sffamily\footnotesize,
+        minimum width=2.85cm, minimum height=0.95cm, align=center
+    },
+    line/.style={-{Stealth[scale=0.9]}, thick, draw=black!85}
+]
+
+\node[mainbox] (root) {COORDENAÇÃO DE SISTEMAS MULTIRROBÔS};
+
+\node[subbox, below=1.1cm of root] (proc) {PROCESSAMENTO};
+\node[subbox, left=of proc] (dec) {DECISÃO};
+\node[subbox, left=of dec] (scope) {ESCOPO DA\\COORDENAÇÃO};
+\node[subbox, right=of proc] (model) {MODELO};
+\node[subbox, right=of model] (comm) {COMUNICAÇÃO};
+
+\coordinate (bus) at ($(root.south)+(0,-0.45cm)$);
+\draw[thick, draw=black!85] (root.south) -- (bus);
+\draw[thick, draw=black!85] (scope.north |- bus) -- (comm.north |- bus);
+
+\foreach \n in {scope, dec, proc, model, comm} {
+    \draw[line] (\n.north |- bus) -- (\n.north);
+}
+
+\node[
+    draw=black!80, dotted, thick,
+    inner xsep=8pt, inner ysep=10pt,
+    yshift=-6pt,
+    fit=(proc) (model) (comm),
+    label={[font=\bfseries\sffamily\scriptsize, anchor=south, yshift=1pt]south:CONTINUUM FÍSICO-CIBERNÉTICO}
+] (cpc_box) {};
+
+\node[
+    draw=black!80, dotted, thick,
+    inner xsep=10pt, inner ysep=14pt,
+    yshift=-6pt,
+    fit=(scope) (dec) (cpc_box),
+    label={[font=\bfseries\sffamily\scriptsize, anchor=south west, xshift=2pt, yshift=1pt]south west:ÁREAS TEMÁTICAS}
+] (thematic_box) {};
+
+\end{tikzpicture}
+\caption{Visão geral das cinco áreas temáticas de topo da taxonomia RC-SCF, divididas entre os aspectos organizacionais da coordenação e a infraestrutura do continuum físico-cibernético.}
+\label{fig:rc_scf_taxonomy}
+\end{figure*}
+
+\subsection{Procedimento Computacional e Análises Posteriores}
+\label{sec:posthoc}
+A ordenação foi implementada em Python com pandas e scikit-learn (vetorização TF-IDF, similaridade de cosseno e escalonamento mínimo--máximo). Ela é determinística: executá-la novamente sobre a base sem duplicatas retorna os mesmos 50 registros. Durante a preparação deste artigo, acrescentamos duas análises que não constavam do protocolo congelado.
+
+\textbf{Sensibilidade aos pesos.} Cada coeficiente de \eqref{eq:score} foi deslocado em $\pm0{,}05$ e $\pm0{,}10$, um de cada vez, os três pesos foram renormalizados para somar um, e os 50 primeiros resultantes foram comparados com os originais. Também foram testados pesos iguais.
+
+\textbf{Contagem de termos.} Procuramos alguns termos de rede nos resumos dos 46 estudos primários. A contagem indica o que os autores escolhem destacar, e não o que seus textos completos avaliam.
+
+%=====================================================================
+\section{A Taxonomia RC-SCF}
+\label{sec:taxonomy}
+A RC-SCF organiza a coordenação de MRS em cinco áreas temáticas, divididas entre os aspectos organizacionais da coordenação e a infraestrutura do continuum (Fig.~\ref{fig:rc_scf_taxonomy}). Esta seção explica como a taxonomia foi derivada, apresenta sua estrutura até os subníveis (Fig.~\ref{fig:rc_scf_full}) e declara a regra usada para atribuir cada subnível (Tabela~\ref{tab:definitions}).
+
+\subsection{Justificativa da Derivação}
+Três princípios de projeto orientaram a taxonomia, construída tanto a partir de classificações anteriores quanto das perguntas que a revisão precisa responder.
+
+\textbf{(P1) Reutilizar antes de inventar.} Dimensões com vocabulário consagrado foram herdadas: a dicotomia tarefa/movimento e a distinção entre centralizado, descentralizado e hierárquico vêm de~\cite{verma2021multi, rizk2019cooperative}; a hierarquia Robô--Borda/Névoa--Nuvem vem da arquitetura Nuvem--MRS--Agente de~\cite{rizk2019cooperative}; e o aprendizado como família de métodos de decisão segue~\cite{orr2023multi}. Novos níveis só foram acrescentados onde esses trabalhos silenciam.
+
+\textbf{(P2) Tornar o continuum explícito.} As revisões da Seção~\ref{sec:positioning} tratam a infraestrutura de comunicação e computação de forma periférica ou implícita. Por isso, a RC-SCF dedica três de suas cinco áreas (Processamento, Modelo e Comunicação) ao continuum, agrupadas no bloco pontilhado da Fig.~\ref{fig:rc_scf_taxonomy}, e reserva Escopo e Decisão aos aspectos organizacionais da coordenação. Essa divisão separa \textit{o que é coordenado e como se decide} de \textit{onde se executa, como se espelha e como a informação flui}, de modo que um mesmo método de decisão possa ser comparado entre infraestruturas.
+
+\textbf{(P3) Rastreabilidade até as questões de pesquisa.} Toda RQ se liga a pelo menos uma dimensão, e toda dimensão responde a pelo menos uma RQ (Tabela~\ref{tab:rqmap}); assim, a planilha de codificação produz diretamente as evidências que a revisão exige.
+
+\begin{table}[!htbp]
+\caption{Rastreabilidade entre questões de pesquisa, áreas da RC-SCF e campos de codificação}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{RQ} & \textbf{Área} & \textbf{Campo(s) de codificação} \\
+\midrule
+RQ1 Middlewares & Comunicação & Middleware / tecnologia habilitadora (texto livre); Tecnologia \\
+RQ2 Processamento & Processamento & Camada(s) de processamento \\
+RQ3 Acoplamento digital & Modelo & Integração digital; Regime temporal \\
+RQ4 Comunicação & Comunicação & Modo de troca; Topologia; Tecnologia \\
+RQ5 Decisão & Decisão; Escopo & Estrutura; Método; Domínio do escopo \\
+\bottomrule
+\end{tabularx}
+\label{tab:rqmap}
+\end{table}
+
+A partir dos princípios P1--P3, as cinco áreas de topo foram decompostas nas dimensões específicas necessárias para responder a cada questão de pesquisa. A Comunicação, por exemplo, foi dividida em \textit{o que} é trocado (modo), \textit{quem fala com quem} (topologia) e \textit{por qual enlace} (tecnologia). Cada dimensão recebeu então um vocabulário fechado de subníveis, mantendo categorias explícitas \textit{Nenhuma} ou \textit{Outra} sempre que a ausência ou as tecnologias residuais têm significado analítico; para a integração digital, adotamos a escala Modelo--Sombra--Gêmeo para distinguir fluxos de dados manuais, automatizados em um sentido e automatizados nos dois sentidos. Por fim, cada subnível foi associado a uma regra operacional de codificação (Tabela~\ref{tab:definitions}) antes da codificação dos 46 estudos descrita na Seção~\ref{sec:extraction}.
+
+\subsection{Estrutura Completa}
+A Fig.~\ref{fig:rc_scf_full} expande as cinco áreas em nove dimensões e 29 subníveis. Integração digital e regime temporal têm rótulo único (assim como a composição da frota, no bloco complementar), enquanto as demais dimensões admitem vários rótulos por estudo. Os \textit{descritores complementares} (composição da frota, validação e middleware) não são áreas taxonômicas; eles qualificam a evidência por trás de cada estudo classificado e alimentam a análise de lacunas.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+    hdr/.style={draw=black!80, thick, rounded corners=3pt, fill=gray!35, font=\bfseries\sffamily\footnotesize, minimum width=3.2cm, minimum height=0.8cm, align=center},
+    dim/.style={draw=black!70, rounded corners=2pt, fill=gray!10, font=\sffamily\scriptsize, text width=3.0cm, align=left, inner sep=3pt},
+    ar/.style={-{Stealth[scale=0.8]}, thick, draw=black!70}
+]
+\node[hdr] (h1) at (0,0) {ESCOPO DA\\COORDENAÇÃO};
+\node[hdr] (h2) at (3.55,0) {DECISÃO};
+\node[hdr] (h3) at (7.1,0) {PROCESSAMENTO};
+\node[hdr] (h4) at (10.65,0) {MODELO};
+\node[hdr] (h5) at (14.2,0) {COMUNICAÇÃO};
+
+\node[dim, below=0.35cm of h1] (s1) {\textbf{Domínio} (não exclusivo)\\ $\bullet$ Tarefas\\ $\bullet$ Movimento\\ $\bullet$ Recursos};
+
+\node[dim, below=0.35cm of h2] (d1) {\textbf{Estrutura}\\ $\bullet$ Centralizada\\ $\bullet$ Descentralizada\\ $\bullet$ Hierárquica};
+\node[dim, below=0.2cm of d1] (d2) {\textbf{Método}\\ $\bullet$ Otimização\\ $\bullet$ Regras e heurísticas\\ $\bullet$ Aprendizado\\ $\bullet$ Negociação};
+
+\node[dim, below=0.35cm of h3] (p1) {\textbf{Camada} (não exclusiva)\\ $\bullet$ Robô\\ $\bullet$ Borda/Névoa\\ $\bullet$ Nuvem};
+
+\node[dim, below=0.35cm of h4] (m1) {\textbf{Integração digital}\\ $\bullet$ Nenhuma\\ $\bullet$ Modelo Digital\\ $\bullet$ Sombra Digital\\ $\bullet$ Gêmeo Digital};
+\node[dim, below=0.2cm of m1] (m2) {\textbf{Regime temporal}\\ $\bullet$ Online\\ $\bullet$ Offline};
+
+\node[dim, below=0.35cm of h5] (c1) {\textbf{Modo de troca}\\ $\bullet$ Explícita\\ $\bullet$ Implícita};
+\node[dim, below=0.2cm of c1] (c2) {\textbf{Topologia}\\ $\bullet$ Infraestrutura\\ $\bullet$ Ad hoc\\ $\bullet$ Oportunística};
+\node[dim, below=0.2cm of c2] (c3) {\textbf{Tecnologia}\\ $\bullet$ WLAN\\ $\bullet$ Celular (4G/5G/6G)\\ $\bullet$ Longo alcance\\ $\bullet$ Curto alcance\\ $\bullet$ Outra};
+
+\foreach \a/\b in {h1/s1,h2/d1,h3/p1,h4/m1,h5/c1} { \draw[ar] (\a.south) -- (\b.north); }
+
+\node[dim, text width=16.8cm, align=center, fill=gray!22] (cd) at ($(h3.south |- c3.south)+(0,-0.75cm)$) {\textbf{Descritores complementares (qualificam a evidência; não são áreas taxonômicas):} Composição da frota (Homogênea, Heterogênea) \quad $\bullet$ \quad Validação (Simulação, Hardware/mundo real, Estudo de caso/\textit{benchmark}) \quad $\bullet$ \quad Middleware / tecnologia habilitadora (texto livre)};
+
+\node[draw=black!80, dotted, thick, inner sep=7pt, fit=(h3) (h4) (h5) (p1) (m2) (c3), label={[font=\bfseries\sffamily\scriptsize, anchor=south east, yshift=1pt]north east:CONTINUUM FÍSICO-CIBERNÉTICO}] {};
+\end{tikzpicture}
+\caption{Taxonomia RC-SCF completa: cinco áreas temáticas, nove dimensões e seus subníveis. O bloco pontilhado agrupa as três áreas que descrevem o continuum físico-cibernético.}
+\label{fig:rc_scf_full}
+\end{figure*}
+
+\subsection{Definições Operacionais e Regras de Codificação}
+A Tabela~\ref{tab:definitions} declara o significado de cada subnível e a regra usada para atribuí-lo. Duas escolhas merecem destaque. Primeira, a \textit{estrutura de decisão} descreve a estrutura em \textbf{tempo de execução}: um esquema de aprendizado com treinamento centralizado e execução descentralizada (CTDE) não é codificado como centralizado só porque o treinamento usa um crítico global. Segunda, \textit{Otimização} abrange qualquer formulação formal de objetivo e restrições resolvida por programação matemática ou busca populacional, enquanto \textit{Regras e heurísticas} abrange lógicas projetadas manualmente.
+
+\begin{table*}[!t]
+\caption{Subníveis da RC-SCF: definições e regras de codificação}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dimensão} & \textbf{Subnível} & \textbf{Definição} & \textbf{Regra de codificação / evidência típica} \\
+\midrule
+\multirow{3}{*}{Escopo} & Tarefas & Decomposição, alocação, escalonamento e \textit{offloading} de tarefas entre agentes ou camadas & O estudo decide \textit{quem executa o quê} (atribuição de tarefas, razão de \textit{offloading}, planejamento de missão) \\
+ & Movimento & Navegação, otimização de trajetória e posicionamento, formação, prevenção de colisões & O estudo decide \textit{como e onde os agentes se movem} (trajetória de VANT, controle de formação, exploração) \\
+ & Recursos & Gestão de orçamentos computacionais, espectrais, de banda, potência, energia ou cache & O estudo aloca um orçamento compartilhado (CPU, banda, potência de transmissão, estabilidade de filas) \\
+\midrule
+\multirow{3}{*}{Estrutura} & Centralizada & Um único nó detém o estado global e decide por todos os agentes & Um controlador, servidor ou estação-base emite as decisões em tempo de execução \\
+ & Descentralizada & Cada agente decide a partir de observações locais e troca entre pares & Não há autoridade de decisão acima dos agentes; CTDE é codificado pela fase de execução \\
+ & Hierárquica & Vários níveis de decisão com autoridade ou escala de tempo distintas & Líderes de \textit{cluster}, VANTs gerentes, camadas gestor de tarefas/robô, projetos em dois níveis \\
+\midrule
+\multirow{4}{*}{Método} & Otimização & Objetivo e restrições formais resolvidos por busca matemática ou populacional & MILP/MINLP, convexa e SCA/BCD, Lyapunov, KKT, programação dinâmica, meta-heurísticas como DE/WOA \\
+ & Regras e heurísticas & Lógica de decisão projetada manualmente, sem ótimo formal & Heurísticas de seleção, agrupamento, casamento de capacidades, regras de potencial/consenso, redes de Petri \\
+ & Aprendizado & Políticas ou modelos obtidos de dados ou interação & (MA)DRL, GNN/atenção, RL com transferência, planejamento ou geração de código com LLM \\
+ & Negociação & Agentes decidem por troca de ofertas ou interação estratégica & Leilão/lances, equilíbrio de teoria dos jogos, negociação entre agentes \\
+\midrule
+\multirow{3}{*}{Processamento} & Robô & Computação executada nos próprios agentes & Processamento embarcado, incluindo servidores em VANTs que atuam como nós aéreos de borda \\
+ & Borda/Névoa & Computação em infraestrutura próxima aos agentes & Servidores MEC, estações-base, coordenadores de névoa, computadores de borda \\
+ & Nuvem & Computação em recursos remotos e de larga escala & Centros de dados, servidores remotos para análise global, treinamento ou supervisão \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{Integração\\digital}} & Nenhuma & Sem contraparte virtual da frota ou do ambiente & Padrão quando nenhum modelo é mantido junto ao sistema \\
+ & Modelo Digital & Modelo virtual com troca de dados \textit{manual} com o ativo físico & Modelo offline, atualizado manualmente \\
+ & Sombra Digital & Modelo virtual alimentado \textit{automaticamente} pelo ativo físico (um sentido) & Fluxo automatizado do físico ao virtual, sem retorno \\
+ & Gêmeo Digital & Modelo virtual com malha fechada automatizada \textit{bidirecional} & Atualizações do físico ao virtual e comandos do virtual ao físico \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{Regime\\temporal}} & Online & Decisões ou sincronização durante a operação & Malha de decisão em tempo de execução \\
+ & Offline & Decisões, treinamento ou verificação antes da execução & Planejamento, geração de código ou treinamento antes da implantação \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{Modo de\\troca}} & Explícita & Troca intencional de mensagens & Protocolos, tópicos, requisições de \textit{offloading} \\
+ & Implícita & Coordenação pelo ambiente ou por sensoriamento mútuo & Estigmergia, observação dos parceiros \\
+\midrule
+\multirow{3}{*}{Topologia} & Infraestrutura & Enlaces mediados por estações-base, pontos de acesso ou controlador central & Estrela ou árvore via BS/AP/\textit{backhaul} \\
+ & Ad hoc & Enlaces ponto a ponto ou multissalto entre agentes & MANET/FANET, malha, enlaces D2D e A2A \\
+ & Oportunística & Troca intermitente, ditada pelo contato & Troca por encontros (\textit{rendezvous}) ou tolerante a atrasos \\
+\midrule
+\multirow{5}{*}{Tecnologia} & WLAN & Enlaces IEEE 802.11 & Wi-Fi \\
+ & Celular & Enlaces 4G/5G/6G & Acesso celular, \textit{uplinks} celulares NOMA/OFDMA, fatiamento 5G \\
+ & Longo alcance & Enlaces de área ampla & Satélite, HAP, rádio de longo alcance \\
+ & Curto alcance & Enlaces de área pessoal de baixa potência & Bluetooth, D2D, rádio de curto alcance \\
+ & Outra & Enlaces fora das classes acima & Tecnologia específica do caso \\
+\bottomrule
+\end{tabularx}
+\label{tab:definitions}
+\end{table*}
+
+%=====================================================================
+\section{Resultados: Distribuição do Corpus e Perfil de Rede}
+\label{sec:results}
+\subsection{Perfil do Corpus}
+\label{sec:corpusprofile}
+Como mostra a Fig.~\ref{fig:year_dist}, 95,7\% dos 46 estudos primários foram publicados em 2024--2026 (39,1\% em 2026). Todos são artigos de periódico (88,9\% na base completa), 30 dos 35 com informação de páginas têm pelo menos 13 páginas e 23 saíram em seis periódicos da IEEE: \textit{Trans.\ Mobile Computing} (5), \textit{Trans.\ Wireless Communications} (5), \textit{Internet of Things J.} (4), \textit{Access} (3), \textit{Trans.\ Vehicular Technology} (3) e \textit{Trans.\ Automation Science and Engineering} (3). Juntos, acumulam 2.568 citações (mediana 30,5, máximo 525 para~\cite{zhaoMultiAgentDeepReinforcement2022}); oito ainda não têm nenhuma, o que reflete o peso de atualidade.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=7pt,
+    width=\columnwidth,
+    height=4.8cm,
+    ylabel={Participação no corpus (\%)},
+    symbolic x coords={2020, 2021, 2022, 2023, 2024, 2025, 2026},
+    xtick=data,
+    ymin=0, ymax=54,
+    enlarge x limits=0.1,
+    legend style={at={(0.03,0.95)}, anchor=north west, font=\scriptsize, draw=black!40},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, rotate=90, anchor=west, /pgf/number format/use comma},
+    ymajorgrids=true,
+    grid style=dashed,
+]
+\addplot[fill=gray!35, draw=black!80] coordinates {
+    (2020,9.4) (2021,12.9) (2022,14.9) (2023,15.2) (2024,19.9) (2025,15.9) (2026,11.9)
+};
+\addplot[fill=black!75, draw=black] coordinates {
+    (2020,0.0) (2021,0.0) (2022,2.2) (2023,2.2) (2024,32.6) (2025,23.9) (2026,39.1)
+};
+\legend{Base completa ($N=759$), Corpus primário ($N=46$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparação da distribuição temporal entre a base sem duplicatas ($N=759$) e o corpus primário classificado ($N=46$).}
+\label{fig:year_dist}
+\end{figure}
+
+\subsection{Sensibilidade da Seleção}
+A Tabela~\ref{tab:sensitivity} mostra o resultado do teste de pesos da Seção~\ref{sec:posthoc}. Sob qualquer deslocamento isolado, entre 42 e 48 dos 50 registros selecionados são mantidos; com pesos iguais, 40. A seleção é, portanto, razoavelmente estável em torno dos pesos escolhidos, mas alguns de seus registros dependem deles; por isso, diferenças de poucos estudos entre categorias não devem ser superinterpretadas. O teste não alcança a exportação ordenada por citações que antecede a ordenação.
+
+\begin{table}[!t]
+\caption{Sensibilidade posterior da seleção: registros dos 50 primeiros originais mantidos após alterar os pesos da ordenação}
+\label{tab:sensitivity}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Peso deslocado} & $-0{,}10$ & $-0{,}05$ & $+0{,}05$ & $+0{,}10$ \\
+\midrule
+Relevância (0,45) & 46 & 47 & 48 & 46 \\
+Atualidade (0,35) & 45 & 48 & 47 & 43 \\
+Densidade de citações (0,20) & 42 & 46 & 47 & 46 \\
+\midrule
+Pesos iguais (1/3 cada) & \multicolumn{4}{c}{40} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distribuição pelas Dimensões da RC-SCF}
+A Tabela~\ref{tab:distribution} apresenta a distribuição dos 46 estudos primários pelas dimensões e descritores da RC-SCF (o Apêndice~\ref{app:matrix} traz a matriz por estudo), e a Tabela~\ref{tab:domains} os agrupa por contexto de missão. O corpus se divide em duas comunidades: computação de borda móvel (MEC) assistida por VANTs e redes aéreas (28 estudos, 60,9\%) e robótica industrial, de inspeção, mapeamento e enxames (18 estudos, 39,1\%).
+
+\begin{table}[!htbp]
+\caption{Distribuição quantitativa do corpus primário classificado pelas dimensões e descritores da RC-SCF ($N=46$; o asterisco marca dimensões multirrótulo não exclusivas; \textit{Hardware físico} conta apenas estudos com validação experimental explícita em robôs físicos, enquanto \textit{Estudo de caso / benchmark} reúne estudos de caso aplicados ou industriais e avaliações por \textit{benchmark})}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Dimensão} & \textbf{Subnível} & \textbf{$n$} & \textbf{\%} \\
+\midrule
+\multirow{3}{*}{Escopo*} & Tarefas & 37 & 80,4 \\
+ & Movimento & 36 & 78,3 \\
+ & Recursos & 35 & 76,1 \\
+\midrule
+\multirow{3}{*}{Estrutura de decisão*} & Descentralizada & 21 & 45,7 \\
+ & Hierárquica & 16 & 34,8 \\
+ & Centralizada & 10 & 21,7 \\
+\midrule
+\multirow{4}{*}{Método de decisão*} & Otimização & 29 & 63,0 \\
+ & Aprendizado & 28 & 60,9 \\
+ & Regras e heurísticas & 17 & 37,0 \\
+ & Negociação & 4 & 8,7 \\
+\midrule
+\multirow{3}{*}{Camada de processamento*} & Borda/Névoa & 42 & 91,3 \\
+ & Robô & 40 & 87,0 \\
+ & Nuvem & 10 & 21,7 \\
+\midrule
+\multirow{4}{*}{Integração digital} & Nenhuma & 34 & 73,9 \\
+ & Gêmeo Digital & 11 & 23,9 \\
+ & Modelo Digital & 1 & 2,2 \\
+ & Sombra Digital & 0 & 0,0 \\
+\midrule
+\multirow{2}{*}{Regime temporal} & Online & 44 & 95,7 \\
+ & Offline & 2 & 4,3 \\
+\midrule
+\multirow{2}{*}{Modo de troca} & Explícita & 46 & 100,0 \\
+ & Implícita & 0 & 0,0 \\
+\midrule
+\multirow{3}{*}{Topologia*} & Infraestrutura & 40 & 87,0 \\
+ & Ad hoc & 22 & 47,8 \\
+ & Oportunística & 1 & 2,2 \\
+\midrule
+\multirow{5}{*}{Tecnologia*} & Celular (4G/5G/6G) & 29 & 63,0 \\
+ & WLAN (Wi-Fi) & 20 & 43,5 \\
+ & Curto alcance & 4 & 8,7 \\
+ & Longo alcance (sat./HAP) & 3 & 6,5 \\
+ & Outra & 1 & 2,2 \\
+\midrule
+\multirow{2}{*}{Composição da frota} & Heterogênea & 26 & 56,5 \\
+ & Homogênea & 20 & 43,5 \\
+\midrule
+\multirow{3}{*}{Validação} & Apenas simulação & 31 & 67,4 \\
+ & Estudo de caso / \textit{benchmark} & 9 & 19,6 \\
+ & Hardware físico & 6 & 13,0 \\
+\bottomrule
+\end{tabularx}
+\label{tab:distribution}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Famílias de cenários de aplicação no corpus primário ($N=46$)}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}c>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Família de cenários} & \textbf{$n$} & \textbf{Estudos} \\
+\midrule
+Computação de borda assistida por VANTs e redes aéreas ou espaço--ar--solo & 28 & \cite{juMultiUAVAssistedTask2024, y.-t.liAIEnabledDigitalTwinDriven15Aug.152026, yuBountyHunterOptimizer2026a, wangClusterBasedMultiAgentTask2026, chenDeepReinforcementLearning2023, zhaiDeepReinforcementLearningBased2026, qinDRLBasedResourceAllocation2024, jiaDynamicTrajectoryOptimization2026, zhangEnhancingUAVassistedVehicle2025, yuJointCooperativeComputation2024, h.zhaoJointOptimizationSensing2026, wangJointOptimizationTask2026, qinJointTaskAllocation2024, wuJointTaskOffloading2024, haoJointTaskOffloading2024, yanJointUAVTrajectory2026, zhaoMultiAgentDeepReinforcement2022, zuoMultiAgentDeepReinforcement2026, sunMultiObjectiveOptimizationMultiUAVAssisted2024, guoMultiUAVCooperativeTask2024, tanMultiUAVEnabledCollaborativeEdge2024, hwangMultiagentDeepReinforcement2025, chenQoSOrientedTaskOffloading2026, zhangSafeEnergyEfficientTrajectory2026, zakaryiaTaskOffloadingResource2025, zhangTaskOffloadingTrajectory2024, zhangTaskOffloadingUAVAssisted2025, zhuTaskOffloadingLLMEnhanced2025} \\
+Logística, inspeção e mapeamento com robôs terrestres ou mistos & 7 & \cite{kivrakCyberphysicalSystemArchitecture2024, liuEdgeAssistedMultiRobotVisualInertial2025, joGenerationCriticalInformation2025, vargheseHybridCoordinationFramework2026, marahMADTwinFrameworkMultiagent2024, lajoieSwarmSLAMSparseDecentralized2024, denguirGenericFrameworkMission2024} \\
+Gêmeo digital, humano--robô e manufatura industrial & 6 & \cite{wangTransferReinforcementLearning2025, borateCoMuRoSLLMbasedGeneralizable2026, z.liuConstrucTwinDigitalTwinDriven2026, ooDigitalTwinenabledMultirobot2025, tongGNNLLMHybridCognitive2026, leeLLMBasedAdaptiveControl2026} \\
+Autonomia de enxames, busca, resiliência e segurança (veículos aéreos e terrestres) & 5 & \cite{caoAAVSwarmCooperative2025, g.s.ramosARCogNETAerialRobot2024, borghoffGuardedSwarmsBuilding2026, cuiResilientConsensusControl2025, j.chenSLEI3DSimultaneousExploration2026} \\
+\bottomrule
+\end{tabularx}
+\label{tab:domains}
+\end{table}
+
+\subsection{Perfil de Rede das Duas Comunidades}
+A divisão entre as duas comunidades molda a maior parte das dimensões. No grupo aéreo, a mobilidade altera o ganho do canal e o consumo de bateria, de modo que os problemas raramente são isolados: no corpus inteiro, 20 estudos (43,5\%) otimizam conjuntamente Tarefas, Movimento e Recursos, 22 combinam dois desses domínios e apenas quatro tratam de um só~\cite{wangTransferReinforcementLearning2025, tongGNNLLMHybridCognitive2026, cuiResilientConsensusControl2025, y.-t.liAIEnabledDigitalTwinDriven15Aug.152026}. O grupo aéreo responde por 28 dos 29 estudos com tecnologia celular, e seus 28 estudos são todos avaliados apenas em simulação. Os 18 demais estudos concentram todas as seis validações em hardware, dez das doze arquiteturas com acoplamento digital, sete dos dez sistemas que chegam à nuvem e todas as pilhas de middleware robótico.
+
+A Tabela~\ref{tab:netprofile} compara os dois grupos nos aspectos que importam para o projeto de redes. Eles diferem na tecnologia de acesso (celular contra WLAN), na existência de algum estudo que funcione sem infraestrutura e na própria presença de um middleware ou de uma bancada física. Os resumos do corpus também falam muito mais de atraso e energia do que de perdas: 24 dos 46 mencionam latência ou atraso, 21 energia e cinco largura de banda, mas apenas dois mencionam perda de pacotes ou de comunicação~\cite{joGenerationCriticalInformation2025, j.chenSLEI3DSimultaneousExploration2026}, e nenhum menciona jitter.
+
+\begin{table}[!t]
+\caption{Perfil de rede das duas comunidades de pesquisa (número de estudos; as tecnologias de enlace não são exclusivas)}
+\label{tab:netprofile}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+\textbf{Característica} & \textbf{\shortstack{MEC aérea\\($n=28$)}} & \textbf{\shortstack{Demais\\($n=18$)}} & \textbf{\shortstack{Todos\\($N=46$)}} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Tecnologia de enlace}} \\
+Celular (4G/5G/6G) & 28 & 1 & 29 \\
+WLAN & 4 & 16 & 20 \\
+Curto alcance & 1 & 3 & 4 \\
+Longo alcance & 3 & 0 & 3 \\
+Outra & 0 & 1 & 1 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Topologia}} \\
+Apenas infraestrutura & 15 & 9 & 24 \\
+Infraestrutura e ad hoc & 13 & 3 & 16 \\
+Sem infraestrutura & 0 & 6 & 6 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Computação, software e avaliação}} \\
+Usa a camada de nuvem & 3 & 7 & 10 \\
+Middleware robótico ou de agentes nomeado & 0 & 11 & 11 \\
+Aprendizado entre os métodos de decisão & 22 & 6 & 28 \\
+Contraparte virtual (modelo ou gêmeo) & 2 & 10 & 12 \\
+Apenas simulação & 28 & 3 & 31 \\
+Estudo de caso ou \textit{benchmark} & 0 & 9 & 9 \\
+Validação em hardware & 0 & 6 & 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Respostas às Questões de Pesquisa}
+As cinco questões de pesquisa podem ser respondidas da seguinte forma. \textbf{RQ1} (middlewares): a camada de mensagens é, em sua maioria, não informada. ROS ou ROS~2 aparece em pelo menos dez estudos (21,7\%)~\cite{g.s.ramosARCogNETAerialRobot2024, borateCoMuRoSLLMbasedGeneralizable2026, z.liuConstrucTwinDigitalTwinDriven2026, kivrakCyberphysicalSystemArchitecture2024, ooDigitalTwinenabledMultirobot2025, joGenerationCriticalInformation2025, vargheseHybridCoordinationFramework2026, j.chenSLEI3DSimultaneousExploration2026, lajoieSwarmSLAMSparseDecentralized2024, denguirGenericFrameworkMission2024}, o perfilamento de QoS do DDS em um~\cite{joGenerationCriticalInformation2025}, SDN/OpenFlow em dois~\cite{juMultiUAVAssistedTask2024, guoMultiUAVCooperativeTask2024}, MAVLink em um~\cite{g.s.ramosARCogNETAerialRobot2024}, JADE/FIPA ACL em um~\cite{marahMADTwinFrameworkMultiagent2024} e Zenoh em nenhum. \textbf{RQ2} (processamento): o continuum é centrado na borda. Dois terços do corpus (31/46) usam apenas as camadas Robô e Borda/Névoa, cinco combinam Borda/Névoa e Nuvem sem processamento embarcado, cinco usam as três camadas~\cite{g.s.ramosARCogNETAerialRobot2024, wangClusterBasedMultiAgentTask2026, kivrakCyberphysicalSystemArchitecture2024, liuEdgeAssistedMultiRobotVisualInertial2025, zhangTaskOffloadingUAVAssisted2025}, quatro executam apenas a bordo~\cite{joGenerationCriticalInformation2025, borghoffGuardedSwarmsBuilding2026, lajoieSwarmSLAMSparseDecentralized2024, denguirGenericFrameworkMission2024} e um apenas em um servidor de borda~\cite{vargheseHybridCoordinationFramework2026}.
+
+\textbf{RQ3} (acoplamento digital): 34 estudos (73,9\%) não têm contraparte virtual. Dos demais, 11 são codificados como Gêmeos Digitais bidirecionais, todos publicados em 2024--2026, um como Modelo Digital~\cite{j.chenSLEI3DSimultaneousExploration2026} e nenhum como Sombra Digital. \textbf{RQ4} (comunicação): todos os estudos usam troca explícita de mensagens. A topologia é apenas de infraestrutura em 24 estudos e combina infraestrutura com enlaces ad hoc em 16; cinco são puramente ad hoc e um acrescenta troca oportunística ditada pelo contato~\cite{j.chenSLEI3DSimultaneousExploration2026}. \textbf{RQ5} (decisão): as estruturas descentralizadas tendem ao aprendizado (14 de 21 estudos) e as hierárquicas, à otimização (13 de 16), e 14 estudos combinam as duas famílias de métodos.
+
+%=====================================================================
+\section{Resultados: Tecnologias ao Longo do Continuum}
+\label{sec:synthesis}
+Rótulos mostram onde o esforço se concentra, não como os sistemas são construídos. Esta seção compara como os 46 estudos lidam com computação, tomada de decisão, comunicação, acoplamento digital, heterogeneidade e segurança, e os compromissos envolvidos.
+
+\subsection{Continuum Computacional e Paradigmas de Distribuição de Carga}
+A maioria dos estudos (36 de 46) divide o trabalho entre hardware embarcado e externo, mas distribui a computação de quatro maneiras distintas (Tabela~\ref{tab:continuum_paradigms}).
+
+\begin{table*}[!t]
+\caption{Agrupamento dos paradigmas de continuum computacional e distribuição de carga no corpus primário}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Paradigma de continuum} & \textbf{Unidade de carga e divisão} & \textbf{Mecanismo operacional e papéis das camadas} & \textbf{Estudos primários} \\
+\midrule
+\textbf{1) \textit{Offloading} para a borda aérea (VANT como servidor)} & Fluxos de bits de tarefas binárias ou divisíveis; A2A/D2D horizontal e G2A/A2G vertical & Usuários em solo transferem tarefas a servidores de borda em VANTs, que computam localmente, balanceiam a carga entre VANTs heterogêneos ou retransmissores, ou encaminham o excedente a nuvens de borda terrestres & \cite{juMultiUAVAssistedTask2024, yuBountyHunterOptimizer2026a, chenDeepReinforcementLearning2023, jiaDynamicTrajectoryOptimization2026, zhangEnhancingUAVassistedVehicle2025, yuJointCooperativeComputation2024, wangJointOptimizationTask2026, qinJointTaskAllocation2024, wuJointTaskOffloading2024, haoJointTaskOffloading2024, yanJointUAVTrajectory2026, zhaoMultiAgentDeepReinforcement2022, zuoMultiAgentDeepReinforcement2026, sunMultiObjectiveOptimizationMultiUAVAssisted2024, guoMultiUAVCooperativeTask2024, tanMultiUAVEnabledCollaborativeEdge2024, hwangMultiagentDeepReinforcement2025, chenQoSOrientedTaskOffloading2026, zhangSafeEnergyEfficientTrajectory2026, zakaryiaTaskOffloadingResource2025, zhangTaskOffloadingTrajectory2024, zhangTaskOffloadingUAVAssisted2025, zhuTaskOffloadingLLMEnhanced2025} \\
+\midrule
+\textbf{2) Continuum integrado espaço--ar--solo (SAGIN)} & Retransmissores não terrestres, conteúdo em cache, críticos em satélite e estados de feixe e \textit{handover} & Estende o continuum vertical a plataformas de alta altitude (HAPs) e satélites LEO para cobertura de área ampla, cache colaborativo, treinamento centralizado ou controle federado em órbita & \cite{y.-t.liAIEnabledDigitalTwinDriven15Aug.152026, wangClusterBasedMultiAgentTask2026, qinDRLBasedResourceAllocation2024, h.zhaoJointOptimizationSensing2026} \\
+\midrule
+\textbf{3) Particionamento de \textit{pipeline} e de modelo} & Camadas de DNN divididas, tensores intermediários, quadros-chave de fluxo óptico ou grafos de pose esparsos & Particiona grafos de percepção ou inferência entre camadas, de modo que apenas tensores compactos ou quadros-chave comprimidos atravessem enlaces sem fio de banda limitada & \cite{zhaiDeepReinforcementLearningBased2026, liuEdgeAssistedMultiRobotVisualInertial2025, lajoieSwarmSLAMSparseDecentralized2024} \\
+\midrule
+\textbf{4) CPS multicamada por papéis e autonomia embarcada} & Serviços funcionais persistentes (sensoriamento, sincronização do gêmeo, planejamento global, HITL ou guardas locais) & Atribui papéis arquiteturais fixos a cada camada (percepção e controle a bordo, planejamento ou sincronização na névoa/borda, análise, RV e treinamento na nuvem) ou executa tudo a bordo em enlaces ad hoc ou intermitentes & \cite{wangTransferReinforcementLearning2025, caoAAVSwarmCooperative2025, g.s.ramosARCogNETAerialRobot2024, borateCoMuRoSLLMbasedGeneralizable2026, z.liuConstrucTwinDigitalTwinDriven2026, kivrakCyberphysicalSystemArchitecture2024, ooDigitalTwinenabledMultirobot2025, joGenerationCriticalInformation2025, tongGNNLLMHybridCognitive2026, borghoffGuardedSwarmsBuilding2026, vargheseHybridCoordinationFramework2026, leeLLMBasedAdaptiveControl2026, marahMADTwinFrameworkMultiagent2024, cuiResilientConsensusControl2025, j.chenSLEI3DSimultaneousExploration2026, denguirGenericFrameworkMission2024} \\
+\bottomrule
+\end{tabularx}
+\label{tab:continuum_paradigms}
+\end{table*}
+
+O maior grupo trata a frota de VANTs como infraestrutura móvel de borda. No projeto básico, dispositivos em solo transferem tarefas aos VANTs por um único salto solo--ar (G2A), e os VANTs as processam ou encaminham o excedente a nuvens de borda terrestres~\cite{zhaoMultiAgentDeepReinforcement2022, chenDeepReinforcementLearning2023, wuJointTaskOffloading2024, yanJointUAVTrajectory2026, yuBountyHunterOptimizer2026a, sunMultiObjectiveOptimizationMultiUAVAssisted2024, chenQoSOrientedTaskOffloading2026}. Como um único salto satura sob demanda desigual e orçamentos de bateria apertados, projetos mais recentes acrescentam cooperação ar--ar (A2A) e dispositivo a dispositivo (D2D): drones leves repassam trabalho a pares mais bem equipados~\cite{yuJointCooperativeComputation2024}, VANTs retransmissores ligam grupos isolados de IoT a estações-base distantes~\cite{qinJointTaskAllocation2024, jiaDynamicTrajectoryOptimization2026} e equipes gerenciadas por SDN ou cooperativas distribuem subtarefas dependentes por enlaces aéreos multissalto~\cite{guoMultiUAVCooperativeTask2024, haoJointTaskOffloading2024, wangJointOptimizationTask2026, tanMultiUAVEnabledCollaborativeEdge2024, zakaryiaTaskOffloadingResource2025}. Em cenários veiculares, servidores aéreos dividem a carga com unidades de acostamento (RSUs) e unidades embarcadas (OBUs)~\cite{zhangEnhancingUAVassistedVehicle2025}, e um projeto ciente da idade do processamento (\textit{Age of Processing}) acopla servidores em VANTs a uma rede terrestre de borda--nuvem~\cite{zhangTaskOffloadingUAVAssisted2025}.
+
+Quatro estudos estendem a hierarquia a satélites ou plataformas de alta altitude (HAPs) em redes integradas espaço--ar--solo (SAGIN) 6G. O CMADDPG coloca seu crítico centralizado em satélites de órbita baixa (LEO) para coordenar VANTs agrupados dinamicamente~\cite{wangClusterBasedMultiAgentTask2026}, e o DEMAT sincroniza gêmeos digitais baseados em traçado de raios com constelações multi-LEO, usando agregação federada para treinamento de feixe e \textit{handover}~\cite{y.-t.liAIEnabledDigitalTwinDriven15Aug.152026}. As HAPs aparecem em cache colaborativo com NOMA~\cite{qinDRLBasedResourceAllocation2024} e na otimização conjunta de sensoriamento, comunicação e computação~\cite{h.zhaoJointOptimizationSensing2026}.
+
+Uma opção mais enxuta particiona a própria computação, em vez de enviar tarefas inteiras ou dados brutos de sensores. O DPDTS~\cite{zhaiDeepReinforcementLearningBased2026} corta redes neurais profundas entre dispositivos IoT e servidores em VANTs em um ponto ótimo de partição, de modo que apenas tensores intermediários atravessam o enlace sem fio. Liu \textit{et al.}~\cite{liuEdgeAssistedMultiRobotVisualInertial2025} aplicam a mesma ideia ao SLAM visual-inercial colaborativo: os robôs rastreiam um fluxo óptico leve nos quadros que não são chave, um servidor de borda executa o \textit{front-end} em tempo real e o mapeamento local, e a nuvem trata do fechamento de laços, do \textit{bundle adjustment} e da fusão de mapas sobre quadros-chave comprimidos. O Swarm-SLAM~\cite{lajoieSwarmSLAMSparseDecentralized2024} mantém a bordo tanto o \textit{front-end} quanto a otimização descentralizada do grafo de poses, sobre enlaces ad hoc esporádicos.
+
+Já os sistemas de robótica industrial, de inspeção e cognitiva atribuem a cada camada um serviço persistente. A ARCog-NET~\cite{g.s.ramosARCogNETAerialRobot2024} separa a percepção embarcada, a supervisão do enxame na névoa e a análise na nuvem com armazenamento e humano no circuito (HITL), e Kivrak \textit{et al.}~\cite{kivrakCyberphysicalSystemArchitecture2024} dividem a inspeção remota em um gêmeo físico nos robôs, uma rede de borda com banda gerenciada e um gêmeo digital 3D em Octomap. Arcabouços de manufatura, construção e armazéns colocam verificação, interfaces de RA/RV ou síntese de tarefas com LLM em \textit{back-ends} de borda e nuvem, mantendo o servocontrole próximo ao robô~\cite{wangTransferReinforcementLearning2025, ooDigitalTwinenabledMultirobot2025, z.liuConstrucTwinDigitalTwinDriven2026, leeLLMBasedAdaptiveControl2026, tongGNNLLMHybridCognitive2026, vargheseHybridCoordinationFramework2026, marahMADTwinFrameworkMultiagent2024}. Missões sem infraestrutura mantêm a execução nos robôs~\cite{joGenerationCriticalInformation2025, borghoffGuardedSwarmsBuilding2026, lajoieSwarmSLAMSparseDecentralized2024, denguirGenericFrameworkMission2024} ou os emparelham com uma estação de controle em solo (GCS) móvel~\cite{j.chenSLEI3DSimultaneousExploration2026}. A terminologia também varia: em pilhas de CPS, ``nuvem'' significa uma camada remota de supervisão, enquanto muitos artigos de MEC com VANTs usam ``nuvem de borda'' para um servidor a um salto sem fio de distância.
+
+\subsection{Algoritmos de Decisão: Aprendizado, Decomposição e IA Generativa}
+Coordenar tarefas, movimento e recursos compartilhados sobre enlaces oscilantes gera problemas inteiros mistos, não convexos e parcialmente observáveis. A Tabela~\ref{tab:algo_landscape} agrupa as famílias algorítmicas e seus compromissos.
+
+\begin{table*}[!t]
+\caption{Agrupamento das tecnologias de decisão e famílias algorítmicas no corpus primário}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Família algorítmica} & \textbf{Mecanismos e variantes representativos} & \textbf{Pontos fortes e limitações} & \textbf{Estudos primários} \\
+\midrule
+\textbf{MADRL com atenção, grafos e mensagens} & SAMARL (MAPPO + observações em grafo + atenção multicabeça), MA$^2$DDPG, DDPG-MHSA, A3GAC (A3C + GAT), LLM-QTRAN (GCN + autoatenção), MATD3 (redes de mensagem, coordenação e solução) & Escala para frotas de tamanho variável e captura a topologia dinâmica entre agentes; depende de críticos centralizados ou canais aprendidos raramente testados sob perda real de pacotes & \cite{caoAAVSwarmCooperative2025, zuoMultiAgentDeepReinforcement2026, wuJointTaskOffloading2024, zhangEnhancingUAVassistedVehicle2025, zhuTaskOffloadingLLMEnhanced2025, hwangMultiagentDeepReinforcement2025} \\
+\midrule
+\textbf{CTDE / DTDE especializados e RL por transferência} & QMIXDM (ramificação de ações), CVAE + TD3 com \textit{embedding}, HAPPO (atualizações sequenciais), CMADDPG (crítico em satélite), SSAC-MGI (DTDE, jogo de segurança), DEMAT (TD3 federado), MA-PPO por transferência (destilação de conhecimento), TD3 cooperativo & Trata ações híbridas discretas e contínuas, heterogeneidade, prevenção de colisões e \textit{sim-to-real}; alta complexidade amostral e sensibilidade a hiperparâmetros & \cite{zhaoMultiAgentDeepReinforcement2022, yuJointCooperativeComputation2024, haoJointTaskOffloading2024, zhangTaskOffloadingUAVAssisted2025, wangClusterBasedMultiAgentTask2026, zhangSafeEnergyEfficientTrajectory2026, wangTransferReinforcementLearning2025, y.-t.liAIEnabledDigitalTwinDriven15Aug.152026, juMultiUAVAssistedTask2024} \\
+\midrule
+\textbf{Lyapunov + aprendizado híbrido / convexo} & \textit{Drift-plus-penalty} de Lyapunov desacoplando filas estocásticas em PMADDPG + dualidade de Lagrange, PPO + SCA/Dinkelbach ou LMADRL-UTRCS & Garante estabilidade de filas no longo prazo e trata trajetórias não lineares via DRL; exige observações precisas de filas e do canal & \cite{qinJointTaskAllocation2024, h.zhaoJointOptimizationSensing2026, yanJointUAVTrajectory2026} \\
+\midrule
+\textbf{Decomposição alternada convexa e meta-heurística} & BCD + DE + SCA (JAOTRU), divisão distribuída + KKT + SCA (JTORATC), BHO (QPRS), INS-WOA (Voronoi/Fermat), DE + TD3 em dois níveis, SVCA + NSGA-II & Evita a instabilidade do treinamento de RL e suporta fronteiras de Pareto multiobjetivo; o custo de convergência iterativa pode limitar o replanejamento online rápido & \cite{wangJointOptimizationTask2026, sunMultiObjectiveOptimizationMultiUAVAssisted2024, yuBountyHunterOptimizer2026a, jiaDynamicTrajectoryOptimization2026, tanMultiUAVEnabledCollaborativeEdge2024, vargheseHybridCoordinationFramework2026} \\
+\midrule
+\textbf{Híbridos analíticos, de jogos ou heurísticos} & UMAP (DDPG/DQN + potência em forma fechada), DPDTS (OPPS + casamento + DRL), casamento NOMA-DDPG + MAPPO, ISAC + Lagrange, DTLCM + MADDPG, JDPB (programação dinâmica + leilão + SCA), MCCCO (convexa + TGAOA) & Reduz o espaço de ações ou de busca e impõe QoS, casamento de capacidades ou equilíbrios estratégicos e seguros; forte acoplamento ao domínio & \cite{chenDeepReinforcementLearning2023, zhaiDeepReinforcementLearningBased2026, qinDRLBasedResourceAllocation2024, chenQoSOrientedTaskOffloading2026, zakaryiaTaskOffloadingResource2025, zhangTaskOffloadingTrajectory2024, guoMultiUAVCooperativeTask2024} \\
+\midrule
+\textbf{Orquestração semântica com LLM / VLM} & Gestor central hierárquico com LLM + geração local de código de habilidades ROS~2 + replanejamento com VLM (CoMuRoS); linguagem natural para TDL + verificador RNEA + geração de código multifabricante; HCDT (GCN + crítico LLM); decomposição de regiões com LLM & Permite generalização em linguagem natural, replanejamento semântico e tradução entre fabricantes; enfrenta riscos de latência, custo de tokens e alucinação física & \cite{borateCoMuRoSLLMbasedGeneralizable2026, leeLLMBasedAdaptiveControl2026, tongGNNLLMHybridCognitive2026, zhuTaskOffloadingLLMEnhanced2025} \\
+\midrule
+\textbf{Protocolos distribuídos robóticos, de grafos e de controle} & Alocação por custo sobre DDS + Nav2 (A*/ACO/DWA); C-SLAM espectral + GNC; SOEI (GA + MVRP); redes de Petri TB-CSPN; consenso $(2f+1)$ sem \textit{chattering}; SMA JADE/Prot\'{e}g\'{e}; RRTConnect; Oracle de capacidades & Comportamento previsível e baixo custo computacional; alguns oferecem resiliência formal ou operação com enlaces intermitentes; menos adaptáveis a compromissos multiobjetivo não estruturados & \cite{joGenerationCriticalInformation2025, lajoieSwarmSLAMSparseDecentralized2024, liuEdgeAssistedMultiRobotVisualInertial2025, j.chenSLEI3DSimultaneousExploration2026, borghoffGuardedSwarmsBuilding2026, cuiResilientConsensusControl2025, marahMADTwinFrameworkMultiagent2024, denguirGenericFrameworkMission2024, z.liuConstrucTwinDigitalTwinDriven2026, ooDigitalTwinenabledMultirobot2025, kivrakCyberphysicalSystemArchitecture2024, g.s.ramosARCogNETAerialRobot2024} \\
+\bottomrule
+\end{tabularx}
+\label{tab:algo_landscape}
+\end{table*}
+
+Entre os estudos de aprendizado por reforço, o treinamento centralizado com execução descentralizada (CTDE) é um modelo comum, geralmente modificado para remover um gargalo específico. Para lidar com frotas de tamanho variável e vizinhanças mutáveis, os autores embutem autoatenção ou atenção em grafos em atores e críticos, como em SAMARL~\cite{caoAAVSwarmCooperative2025}, MA$^2$DDPG~\cite{zuoMultiAgentDeepReinforcement2026}, DDPG-MHSA~\cite{wuJointTaskOffloading2024} e A3GAC~\cite{zhangEnhancingUAVassistedVehicle2025}, enquanto o MATD3 treina redes que decidem quais mensagens os agentes trocam~\cite{hwangMultiagentDeepReinforcement2025}. Para combinar \textit{offloading} discreto com controle contínuo de movimento e potência, o QMIXDM adota ramificação de ações~\cite{yuJointCooperativeComputation2024}, e Hao \textit{et al.}~\cite{haoJointTaskOffloading2024} projetam ações híbridas em um espaço latente com um VAE condicional dentro do TD3. Quanto à heterogeneidade e ao custo de treinamento, o HAPPO atualiza as políticas dos agentes sequencialmente~\cite{zhangTaskOffloadingUAVAssisted2025}, o CMADDPG agrupa VANTs sob críticos hospedados em LEO~\cite{wangClusterBasedMultiAgentTask2026}, o DEMAT usa agregação federada, relatando eficiência energética até 59,6\% maior que a do DDPG~\cite{y.-t.liAIEnabledDigitalTwinDriven15Aug.152026}, e o SSAC-MGI treina e executa de forma descentralizada (DTDE)~\cite{zhangSafeEnergyEfficientTrajectory2026}. Dois estudos tratam explicitamente da transferência da simulação para o real: Cao \textit{et al.}~\cite{caoAAVSwarmCooperative2025}, por meio de treinamento guiado por gêmeo digital seguido de voos reais, e Wang \textit{et al.}~\cite{wangTransferReinforcementLearning2025}, por meio de coleta de dados com RA, randomização de domínio e destilação de conhecimento. Os estudos de RL para \textit{offloading} aéreo são todos avaliados em simulação, e nossa codificação não registra nenhum teste de suas políticas sob perda de pacotes em rajadas ou quedas de enlace.
+
+O RL puro tem dificuldade para impor restrições rígidas de fila, potência ou interferência, e a programação matemática pura escala mal em operação online; por isso, 14 estudos combinam aprendizado e otimização. O \textit{drift-plus-penalty} de Lyapunov transforma a estabilidade de filas de longo prazo em problemas por intervalo de tempo resolvidos com DRL~\cite{qinJointTaskAllocation2024, h.zhaoJointOptimizationSensing2026, yanJointUAVTrajectory2026}, em dois casos ao lado de solvers convexos~\cite{qinJointTaskAllocation2024, h.zhaoJointOptimizationSensing2026}. Outros híbridos reduzem o que o agente precisa aprender: o UMAP calcula a potência de transmissão em forma fechada~\cite{chenDeepReinforcementLearning2023}, o ISAC trata restrições por dualidade de Lagrange~\cite{chenQoSOrientedTaskOffloading2026}, o DPDTS e Qin \textit{et al.} combinam casamento com DRL~\cite{zhaiDeepReinforcementLearningBased2026, qinDRLBasedResourceAllocation2024}, e o DTLCM pré-filtra VANTs candidatos antes do MADDPG~\cite{zakaryiaTaskOffloadingResource2025}. Estudos apenas de otimização alternam subproblemas com descida por blocos de coordenadas, aproximação convexa sucessiva (SCA), condições KKT ou meta-heurísticas~\cite{wangJointOptimizationTask2026, sunMultiObjectiveOptimizationMultiUAVAssisted2024, yuBountyHunterOptimizer2026a, jiaDynamicTrajectoryOptimization2026}, ou combinam agrupamento por valor de Shapley com NSGA-II para alocação em armazéns~\cite{vargheseHybridCoordinationFramework2026}; Tan \textit{et al.}~\cite{tanMultiUAVEnabledCollaborativeEdge2024} aninham o \textit{offloading} com TD3 dentro de um laço mais lento de posicionamento por evolução diferencial. Métodos de negociação e de jogos são raros: escalonamento de tarefas dependentes~\cite{guoMultiUAVCooperativeTask2024}, \textit{offloading} seguro baseado em lances~\cite{zhangTaskOffloadingTrajectory2024}, um jogo de Markov para prevenção de colisões~\cite{zhangSafeEnergyEfficientTrajectory2026} e a negociação entre gêmeos em armazéns~\cite{marahMADTwinFrameworkMultiagent2024}.
+
+Quatro estudos de 2025--2026 trazem grandes modelos de linguagem (LLMs) e modelos de visão e linguagem (VLMs) para a coordenação, com diferentes graus de autoridade em tempo de execução. O LLM-QTRAN~\cite{zhuTaskOffloadingLLMEnhanced2025} chama um LLM apenas para particionar as regiões de serviço antes que um solver GCN-QTRAN coordene os VANTs. Lee \textit{et al.}~\cite{leeLLMBasedAdaptiveControl2026} traduzem linguagem natural para uma linguagem de descrição de tarefas, ancoram-na em um gêmeo digital, verificam a dinâmica com o algoritmo recursivo de Newton--Euler (RNEA) e só então geram código específico de cada fabricante (RAPID, KRL, DRS, URScript). O HCDT~\cite{tongGNNLLMHybridCognitive2026} combina um modelo de \textit{affordance} baseado em grafos com um LLM recuperador e crítico para a desmontagem de baterias por humano e robô. O CoMuRoS~\cite{borateCoMuRoSLLMbasedGeneralizable2026} coloca LLMs dentro da malha de execução: um gestor central de tarefas e modelos em cada robô que geram habilidades Python para ROS~2 e replanejam a partir de eventos de um VLM. As salvaguardas diferem bastante: Lee \textit{et al.} validam antes da execução, embora apenas em simulação e verificações analíticas, enquanto o CoMuRoS não descreve verificação do código gerado antes de executá-lo.
+
+Dos seis estudos validados em hardware, quatro se apoiam em métodos determinísticos, baseados em grafos ou de teoria de controle: alocação por custo sobre o Nav2 do ROS~2~\cite{joGenerationCriticalInformation2025}, priorização espectral de fechamentos de laço com não convexidade graduada~\cite{lajoieSwarmSLAMSparseDecentralized2024}, planejamento baseado em roteamento para exploração e inspeção, testado com até 48 robôs em simulação e sete em hardware~\cite{j.chenSLEI3DSimultaneousExploration2026}, e controle de consenso resiliente~\cite{cuiResilientConsensusControl2025}. As exceções são uma política de busca com MADRL~\cite{caoAAVSwarmCooperative2025} e um planejador com LLM~\cite{borateCoMuRoSLLMbasedGeneralizable2026}. Outros estudos de robótica usam planejamento de missão com verificação de capacidades e controle de formação~\cite{denguirGenericFrameworkMission2024}, RRTConnect com servovisão~\cite{z.liuConstrucTwinDigitalTwinDriven2026}, redes de Petri coloridas temporizadas~\cite{borghoffGuardedSwarmsBuilding2026} e negociação entre agentes guiada por ontologia~\cite{marahMADTwinFrameworkMultiagent2024}.
+
+\subsection{Protocolos de Comunicação, Esquemas de Acesso e Pilhas de Middleware}
+As duas comunidades trabalham em camadas diferentes da pilha de comunicação e raramente se encontram (Tabela~\ref{tab:comm_stack}).
+
+\begin{table*}[!t]
+\caption{Tecnologias de comunicação, pilhas de middleware e mecanismos de adaptação à rede no corpus primário}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+\textbf{Camada da pilha / categoria} & \textbf{Tecnologias concretas utilizadas} & \textbf{Papel na coordenação multirrobô} & \textbf{Estudos primários} \\
+\midrule
+\textbf{Acesso celular, aéreo e não terrestre (NTN)} & OFDMA, NOMA (com SIC), TDMA/FDMA/TDD, V2X/DSRC/C-V2X, estimativa de qualidade 5G por traçado de raios, enlaces LEO/HAP & Compartilhamento de recursos de \textit{uplink} e \textit{downlink}, cancelamento de interferência, modelagem dinâmica do canal e \textit{backhaul} não terrestre & \cite{chenDeepReinforcementLearning2023, qinDRLBasedResourceAllocation2024, chenQoSOrientedTaskOffloading2026, zhaiDeepReinforcementLearningBased2026, h.zhaoJointOptimizationSensing2026, jiaDynamicTrajectoryOptimization2026, wangJointOptimizationTask2026, wuJointTaskOffloading2024, zhaoMultiAgentDeepReinforcement2022, hwangMultiagentDeepReinforcement2025, zhangSafeEnergyEfficientTrajectory2026, zakaryiaTaskOffloadingResource2025, zhangTaskOffloadingTrajectory2024, zhangTaskOffloadingUAVAssisted2025, zhuTaskOffloadingLLMEnhanced2025, zhangEnhancingUAVassistedVehicle2025, z.liuConstrucTwinDigitalTwinDriven2026, y.-t.liAIEnabledDigitalTwinDriven15Aug.152026, wangClusterBasedMultiAgentTask2026} \\
+\midrule
+\textbf{Middlewares robóticos e de SMA} & ROS / ROS~2 (Humble, \texttt{ros2\_control}, Nav2), perfis de QoS do DDS, MAVLink, JADE / FIPA ACL & Mensagens publicar/assinar por tópicos, perfis de QoS configuráveis, enlaces de voo de VANTs e linguagem de comunicação entre agentes & \cite{g.s.ramosARCogNETAerialRobot2024, borateCoMuRoSLLMbasedGeneralizable2026, kivrakCyberphysicalSystemArchitecture2024, ooDigitalTwinenabledMultirobot2025, joGenerationCriticalInformation2025, vargheseHybridCoordinationFramework2026, j.chenSLEI3DSimultaneousExploration2026, lajoieSwarmSLAMSparseDecentralized2024, denguirGenericFrameworkMission2024, z.liuConstrucTwinDigitalTwinDriven2026, marahMADTwinFrameworkMultiagent2024} \\
+\midrule
+\textbf{Controle de rede definido por software} & SDN + OpenFlow (SDN-C centralizado, separação dos planos de dados e de controle) & Fornece visão global da topologia e da carga de VANTs e bordas para o \textit{offloading} centralizado ou hierárquico & \cite{juMultiUAVAssistedTask2024, guoMultiUAVCooperativeTask2024} \\
+\midrule
+\textbf{Adaptação de banda e de enlace} & Subamostragem por voxels, compressão Graco/KD-Tree, gerenciador dinâmico de banda, compressão sem perdas de quadros-chave, priorização espectral de fechamentos de laço & Sustenta a sincronização de gêmeos digitais 3D ou o SLAM colaborativo em Wi-Fi congestionado ou enlaces ad hoc & \cite{kivrakCyberphysicalSystemArchitecture2024, liuEdgeAssistedMultiRobotVisualInertial2025, lajoieSwarmSLAMSparseDecentralized2024} \\
+\midrule
+\textbf{Protocolos intermitentes e de descoberta local} & Protocolos intermitentes em duas escalas de tempo (encontros BBox) + proativos (SLEI3D), \textit{beacons} Ping-ACK, tokens temporizados TB-CSPN & Sustenta a exploração, a descoberta ou a arbitragem de segurança sem conectividade global contínua & \cite{j.chenSLEI3DSimultaneousExploration2026, chenQoSOrientedTaskOffloading2026, borghoffGuardedSwarmsBuilding2026} \\
+\bottomrule
+\end{tabularx}
+\label{tab:comm_stack}
+\end{table*}
+
+Na MEC aérea, a comunicação é projetada nas camadas física e de acesso ao meio (MAC), e os enlaces entram no solver como equações de capacidade ou de interferência. Predomina o acesso ortogonal (principalmente OFDMA)~\cite{chenDeepReinforcementLearning2023, jiaDynamicTrajectoryOptimization2026, wangJointOptimizationTask2026, wuJointTaskOffloading2024, zhaoMultiAgentDeepReinforcement2022, zhangSafeEnergyEfficientTrajectory2026, zakaryiaTaskOffloadingResource2025}, e o NOMA com cancelamento sucessivo de interferência aparece onde o reúso de espectro é necessário para cache, QoS com prioridade ou integração de sensoriamento e computação~\cite{qinDRLBasedResourceAllocation2024, chenQoSOrientedTaskOffloading2026, h.zhaoJointOptimizationSensing2026}. TDMA, FDMA e TDD sustentam o \textit{offloading} com restrições de latência ou segurança~\cite{zhaiDeepReinforcementLearningBased2026, hwangMultiagentDeepReinforcement2025, zhangTaskOffloadingTrajectory2024, zhangTaskOffloadingUAVAssisted2025, zhuTaskOffloadingLLMEnhanced2025}, equipes veiculares combinam DSRC/C-V2X com WLAN~\cite{zhangEnhancingUAVassistedVehicle2025} e dois estudos acrescentam redes definidas por software (SDN) com OpenFlow para obter uma visão global da carga~\cite{juMultiUAVAssistedTask2024, guoMultiUAVCooperativeTask2024}. Em geral, esses estudos centrados em rede não nomeiam nenhum middleware robótico para serializar mensagens, descobrir pares ou impor prioridades. O ConstrucTwin~\cite{z.liuConstrucTwinDigitalTwinDriven2026} é uma exceção que combina os dois lados, estimando a qualidade 5G com traçado de raios dentro de um gêmeo em Unity3D e acionando atuadores por meio do \texttt{ros2\_control}.
+
+Os estudos de robótica mostram a lacuna oposta. ROS ou ROS~2 é comum entre eles (Tabela~\ref{tab:comm_stack}), a ARCog-NET acrescenta o MAVLink~\cite{g.s.ramosARCogNETAerialRobot2024} e o MADTwin usa JADE/FIPA ACL~\cite{marahMADTwinFrameworkMultiagent2024}, mas a maioria trata o middleware como um duto transparente. Jo \textit{et al.}~\cite{joGenerationCriticalInformation2025} são a exceção: comparam perfis de QoS do DDS em simulação e em robôs físicos, medindo atraso, tempo de reação e perda de pacotes, e apontam \texttt{RELIABLE} com \texttt{TRANSIENT\_LOCAL} como o mais consistente. Nem o Zenoh nem as redes sensíveis ao tempo (TSN) aparecem nos 46 estudos, e nenhum conecta a execução em ROS~2/DDS ao \textit{offloading} celular ou gerenciado por SDN.
+
+Quatro estudos adaptam o que é enviado, ou como os robôs se movem, a enlaces restritos ou rompidos. Kivrak \textit{et al.}~\cite{kivrakCyberphysicalSystemArchitecture2024} reduzem nuvens de pontos com subamostragem por voxels e compressão sob um gerenciador dinâmico de banda, e Liu \textit{et al.}~\cite{liuEdgeAssistedMultiRobotVisualInertial2025} comprimem sem perdas os dados de quadros-chave. O Swarm-SLAM~\cite{lajoieSwarmSLAMSparseDecentralized2024} envia apenas os candidatos a fechamento de laço que mais aumentam a conectividade algébrica do grafo de poses. O SLEI3D~\cite{j.chenSLEI3DSimultaneousExploration2026} incorpora a conectividade ao planejamento de movimento, com encontros entre exploradores e uma GCS móvel e inspeção local em linha de visada.
+
+\subsection{Acoplamento Digital, Heterogeneidade da Frota e Integração Humano--Robô}
+Os 11 estudos codificados como Gêmeos Digitais, mais o único Modelo Digital no SLEI3D~\cite{j.chenSLEI3DSimultaneousExploration2026}, mostram que o termo abrange artefatos muito diferentes. A Tabela~\ref{tab:twinroles} agrupa os gêmeos em seis papéis operacionais. Cui \textit{et al.}~\cite{cuiResilientConsensusControl2025} são os que mais esticam a definição: sua ``camada gêmea'' virtual não é uma réplica 3D, e sim um grafo de comunicação resiliente a ataques, acoplado aos controladores dos VANTs.
+
+\begin{table*}[!t]
+\caption{Papéis operacionais e plataformas habilitadoras dos Gêmeos Digitais no corpus primário ($n=11$)}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+\textbf{Papel operacional} & \textbf{Pilha virtual / interface habilitadora} & \textbf{Função em malha fechada na coordenação} & \textbf{Estudos primários} \\
+\midrule
+\textbf{Campo de treino \textit{sim-to-real}} & RA com HoloLens2 + captura de movimento; motor de física 3D + controle de voo real + simulador de comunicação & Coleta dados humano--robô com randomização de domínio em RA para destilar políticas ou conduz a evolução contínua de MARL em três fases antes dos voos físicos & \cite{wangTransferReinforcementLearning2025, caoAAVSwarmCooperative2025} \\
+\midrule
+\textbf{Verificador pré-execução} & Unity3D + traçado de raios 5G; RV imersiva + camada OT/IT em ROS; ancoragem espacial no gêmeo + dinâmica RNEA & Valida trajetórias sem colisão, cobertura 5G ou código de robô gerado por LLM antes da atuação física & \cite{z.liuConstrucTwinDigitalTwinDriven2026, ooDigitalTwinenabledMultirobot2025, leeLLMBasedAdaptiveControl2026} \\
+\midrule
+\textbf{Espelho dinâmico do estado da rede} & Gêmeo de órbita, clima e canal com traçado de raios; espelhos de topologia em tempo real (DT-UAV e DT-RSU) & Replica canais de satélites LEO ou topologias veiculares V2X de variação rápida para apoiar críticos de \textit{offloading} baseados em TD3 federado ou GAT & \cite{y.-t.liAIEnabledDigitalTwinDriven15Aug.152026, zhangEnhancingUAVassistedVehicle2025} \\
+\midrule
+\textbf{Gêmeo cognitivo / multiagente} & HCDT multimodal (GCN + LLM); JADE/FIPA ACL + ontologia superior Prot\'{e}g\'{e} & Faz raciocínio de \textit{affordance} sobre a cena para desmontagem ou instancia agentes gêmeos autônomos, um por robô, que negociam tarefas de armazém & \cite{tongGNNLLMHybridCognitive2026, marahMADTwinFrameworkMultiagent2024} \\
+\midrule
+\textbf{Regulador de resiliência bizantina} & Grafo virtual imune a ataques (camada gêmea, TL) + estimadores distribuídos de líder & Acrescenta dinamicamente o mínimo de arestas para manter o consenso $(2f+1)$-robusto diante de nós físicos comprometidos & \cite{cuiResilientConsensusControl2025} \\
+\midrule
+\textbf{Monitor remoto ciente da banda} & Octomap 3D + Rqt/RViz sincronizados por um \textit{Digital Tissue} comprimido & Mantém consciência situacional quase em tempo real e controle remoto de inspeção em enlaces industriais restritos & \cite{kivrakCyberphysicalSystemArchitecture2024} \\
+\bottomrule
+\end{tabularx}
+\label{tab:twinroles}
+\end{table*}
+
+A heterogeneidade, registrada como rótulo binário em 26 estudos, assume cinco formas. Em redes aéreas e espaço--ar, é sobretudo \textit{assimetria de computação e comunicação}, como VANTs leves contra VANTs com capacidade de servidor~\cite{yuJointCooperativeComputation2024, zakaryiaTaskOffloadingResource2025}, conjuntos VANT--RSU--veículo~\cite{zhangEnhancingUAVassistedVehicle2025} ou camadas VANT--HAP--satélite~\cite{wangClusterBasedMultiAgentTask2026, h.zhaoJointOptimizationSensing2026}. Na robótica de campo, está na \textit{cinemática e no sensoriamento das plataformas}, como em frotas mistas de VANTs e veículos terrestres~\cite{denguirGenericFrameworkMission2024, borghoffGuardedSwarmsBuilding2026} ou na percepção por LiDAR, estéreo e RGB-D~\cite{lajoieSwarmSLAMSparseDecentralized2024, kivrakCyberphysicalSystemArchitecture2024}, e nos \textit{papéis de missão}, como exploradores e inspetores~\cite{j.chenSLEI3DSimultaneousExploration2026}, VANTs líderes e retransmissores~\cite{jiaDynamicTrajectoryOptimization2026, qinJointTaskAllocation2024} ou robôs de armazém especializados~\cite{vargheseHybridCoordinationFramework2026, marahMADTwinFrameworkMultiagent2024, joGenerationCriticalInformation2025}. Em células multimarcas, aparece como \textit{interfaces de programação incompatíveis entre fabricantes}, que Lee \textit{et al.}~\cite{leeLLMBasedAdaptiveControl2026} ocultam por meio de síntese de código guiada por LLM. Por fim, seis estudos incluem \textit{operadores humanos}, em montagem com RA~\cite{wangTransferReinforcementLearning2025}, RV imersiva~\cite{ooDigitalTwinenabledMultirobot2025}, construção remota~\cite{z.liuConstrucTwinDigitalTwinDriven2026}, desmontagem de baterias~\cite{tongGNNLLMHybridCognitive2026}, delegação em linguagem natural~\cite{borateCoMuRoSLLMbasedGeneralizable2026} ou supervisão na nuvem~\cite{g.s.ramosARCogNETAerialRobot2024}.
+
+\subsection{Segurança, Resiliência, Proteção e Compromissos de Engenharia}
+Salvaguardas explícitas são escassas, e cada uma mira uma ameaça específica. No nível do atuador, o Guarded Swarms~\cite{borghoffGuardedSwarmsBuilding2026} propõe canais de guarda analógicos independentes, abaixo de sua coordenação por redes de Petri, projetados para vetar comandos inseguros em microssegundos; os autores deixam a validação empírica para trabalhos futuros. Antes da execução, verificações de dinâmica filtram comandos gerados por LLM~\cite{leeLLMBasedAdaptiveControl2026}, e gêmeos em RV ou Unity3D validam trajetórias sem colisão~\cite{ooDigitalTwinenabledMultirobot2025, z.liuConstrucTwinDigitalTwinDriven2026}. Contra nós comprometidos, Cui \textit{et al.}~\cite{cuiResilientConsensusControl2025} acrescentam um conjunto mínimo de arestas ao grafo para preservar a robustez $(2f+1)$ sob ataques bizantinos, com verificação em um experimento de voo com VANTs. Para colisões durante o \textit{offloading}, o SSAC-MGI~\cite{zhangSafeEnergyEfficientTrajectory2026} acrescenta um jogo de Markov de intervenção com dois agentes e, contra escuta clandestina, o JDPB~\cite{zhangTaskOffloadingTrajectory2024} usa interferência intencional (\textit{jamming}) a partir da estação-base. Nenhum estudo combina prevenção de colisões, resiliência a falhas e segurança do enlace sem fio com validação experimental.
+
+A Tabela~\ref{tab:tradeoffs} resume cinco tensões de engenharia recorrentes nesses temas; nenhuma tem um vencedor universal.
+
+\begin{table}[!htbp]
+\caption{Compromissos de engenharia recorrentes observados nos estudos primários}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Compromisso} & \textbf{Como o corpus o expõe} \\
+\midrule
+Visão global vs.\ robustez & Controladores SDN e críticos em BS/LEO ganham um estado global~\cite{juMultiUAVAssistedTask2024, wangClusterBasedMultiAgentTask2026, zhangEnhancingUAVassistedVehicle2025}, mas introduzem pontos únicos de falha; enxames ad hoc~\cite{lajoieSwarmSLAMSparseDecentralized2024, j.chenSLEI3DSimultaneousExploration2026, denguirGenericFrameworkMission2024} sobrevivem a quedas, mas raciocinam localmente \\
+Adaptabilidade vs.\ garantias & O MADRL com atenção e grafos escala para ambientes dinâmicos~\cite{caoAAVSwarmCooperative2025, zuoMultiAgentDeepReinforcement2026}, enquanto híbridos baseados em Lyapunov buscam estabilidade de filas~\cite{qinJointTaskAllocation2024, h.zhaoJointOptimizationSensing2026, yanJointUAVTrajectory2026} ao preço de projetar as duas partes \\
+Profundidade da nuvem vs.\ latência & Nuvens remotas ficam restritas a funções não críticas (fechamento de laços, análise global, treinamento offline, supervisão HITL)~\cite{g.s.ramosARCogNETAerialRobot2024, liuEdgeAssistedMultiRobotVisualInertial2025, wangTransferReinforcementLearning2025} \\
+Fidelidade do gêmeo vs.\ banda & Sincronizar gêmeos 3D sobrecarrega os enlaces sem fio e exige subamostragem e compressão~\cite{kivrakCyberphysicalSystemArchitecture2024}; o SLAM colaborativo enfrenta o mesmo limite~\cite{liuEdgeAssistedMultiRobotVisualInertial2025} \\
+Generalidade vs.\ verificabilidade & Planejadores com LLM/VLM generalizam para novas tarefas e plataformas~\cite{borateCoMuRoSLLMbasedGeneralizable2026, leeLLMBasedAdaptiveControl2026}, mas a verificação de sua saída é parcial ou inexistente \\
+\bottomrule
+\end{tabularx}
+\label{tab:tradeoffs}
+\end{table}
+
+%=====================================================================
+\section{Resultados: Padrões Arquiteturais Recorrentes}
+\label{sec:patterns}
+Oito padrões arquiteturais foram extraídos das descrições de arquitetura do corpus (Tabela~\ref{tab:arch}, Figs.~\ref{fig:panelA} e~\ref{fig:panelB}); a Tabela~\ref{tab:patprofile} apresenta o perfil taxonômico de cada um. Um estudo foi atribuído a um padrão quando sua descrição de arquitetura continha o elemento-chave da terceira coluna da Tabela~\ref{tab:arch}. Os padrões não são exclusivos; um dos projetos, por exemplo, executa aprendizado CTDE sobre \textit{offloading} em camadas~\cite{zhangTaskOffloadingUAVAssisted2025}. Treze estudos não se encaixam em nenhum dos oito: dez projetos de MEC com VANTs e três sistemas de robótica~\cite{joGenerationCriticalInformation2025, j.chenSLEI3DSimultaneousExploration2026, denguirGenericFrameworkMission2024}.
+
+\begin{table*}[!t]
+\caption{Padrões arquiteturais identificados nos 46 estudos primários}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}c l l c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{\#} & \textbf{Padrão} & \textbf{Elemento-chave} & \textbf{$n$} & \textbf{Estudos} \\
+\midrule
+1 & Nuvem--Névoa--Robô em camadas & Camadas verticais; percepção sobe, decisões descem & 4 & \cite{g.s.ramosARCogNETAerialRobot2024, kivrakCyberphysicalSystemArchitecture2024, liuEdgeAssistedMultiRobotVisualInertial2025, zhangTaskOffloadingUAVAssisted2025} \\
+2 & Plano de controle central SDN & Controlador + OpenFlow; VANT gerente & 2 & \cite{juMultiUAVAssistedTask2024, guoMultiUAVCooperativeTask2024} \\
+3 & Coordenação assistida por LLM & Modelo fundacional planeja, aloca ou critica tarefas & 4 & \cite{borateCoMuRoSLLMbasedGeneralizable2026, tongGNNLLMHybridCognitive2026, leeLLMBasedAdaptiveControl2026, zhuTaskOffloadingLLMEnhanced2025} \\
+4 & Gêmeo Digital, sincronia bidirecional & Espelho físico/digital; operador via IHM/XR & 11 & \cite{wangTransferReinforcementLearning2025, caoAAVSwarmCooperative2025, y.-t.liAIEnabledDigitalTwinDriven15Aug.152026, z.liuConstrucTwinDigitalTwinDriven2026, kivrakCyberphysicalSystemArchitecture2024, ooDigitalTwinenabledMultirobot2025, zhangEnhancingUAVassistedVehicle2025, tongGNNLLMHybridCognitive2026, leeLLMBasedAdaptiveControl2026, marahMADTwinFrameworkMultiagent2024, cuiResilientConsensusControl2025} \\
+5 & Envelope analógico + rede de Petri & Tokens digitais; veto em hardware sobre o PWM & 1 & \cite{borghoffGuardedSwarmsBuilding2026} \\
+6 & MADRL com CTDE & Crítico central (treino); atores locais & 10 & \cite{caoAAVSwarmCooperative2025, qinDRLBasedResourceAllocation2024, yuJointCooperativeComputation2024, yanJointUAVTrajectory2026, zhaoMultiAgentDeepReinforcement2022, zuoMultiAgentDeepReinforcement2026, hwangMultiagentDeepReinforcement2025, zakaryiaTaskOffloadingResource2025, zhangTaskOffloadingUAVAssisted2025, zhuTaskOffloadingLLMEnhanced2025} \\
+7 & Decomposição meta-heurística / convexa & Busca populacional ou blocos convexos alternados & 6 & \cite{yuBountyHunterOptimizer2026a, jiaDynamicTrajectoryOptimization2026, vargheseHybridCoordinationFramework2026, wangJointOptimizationTask2026, sunMultiObjectiveOptimizationMultiUAVAssisted2024, tanMultiUAVEnabledCollaborativeEdge2024} \\
+8 & SLAM colaborativo & Rastreamento local; troca de descritores compactos & 2 & \cite{liuEdgeAssistedMultiRobotVisualInertial2025, lajoieSwarmSLAMSparseDecentralized2024} \\
+\bottomrule
+\end{tabularx}
+\label{tab:arch}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch1.png}
+\caption{Nuvem--Névoa--Robô em camadas}\label{fig:arch1}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch2.png}
+\caption{Plano de controle central SDN}\label{fig:arch2}
+\end{subfigure}
+
+\vspace{4pt}
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch3.png}
+\caption{Coordenação assistida por LLM (variante com gestor de tarefas)}\label{fig:arch3}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch4.png}
+\caption{Gêmeo Digital com sincronia bidirecional}\label{fig:arch4}
+\end{subfigure}
+\caption{Padrões arquiteturais (I): arranjos estruturais e organizacionais ao longo do continuum.}
+\label{fig:panelA}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch5.png}
+\caption{Envelope analógico de segurança + rede de Petri}\label{fig:arch5}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch6.png}
+\caption{MADRL com CTDE}\label{fig:arch6}
+\end{subfigure}
+
+\vspace{4pt}
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch7.png}
+\caption{Decomposição meta-heurística / convexa}\label{fig:arch7}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{\archw}
+\centering\archimg{Figures/arch8.png}
+\caption{SLAM colaborativo (variante descentralizada)}\label{fig:arch8}
+\end{subfigure}
+\caption{Padrões arquiteturais (II): arranjos de segurança, aprendizado, otimização e compartilhamento de percepção.}
+\label{fig:panelB}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Perfil taxonômico de cada padrão arquitetural (contagem de estudos; rótulos não exclusivos)}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cl c c c c c c c c@{}}
+\toprule
+\textbf{\#} & \textbf{Padrão} & \textbf{$n$} & \textbf{Centr./Descentr./Hier.} & \textbf{Otim./Regras/Aprend./Negoc.} & \textbf{Robô/Borda/Nuvem} & \textbf{Infra./Ad hoc} & \textbf{Cel./WLAN} & \textbf{Heterog./Homog.} & \textbf{Gêmeo} \\
+\midrule
+1 & Nuvem--Névoa--Robô em camadas & 4 & 0/1/3 & 2/3/2/0 & 4/4/4 & 4/2 & 1/3 & 2/2 & 1 \\
+2 & Plano de controle SDN & 2 & 0/0/2 & 2/0/1/1 & 2/2/0 & 2/1 & 2/1 & 1/1 & 0 \\
+3 & Assistida por LLM & 4 & 1/1/2 & 0/3/4/0 & 2/4/2 & 4/1 & 1/3 & 3/1 & 2 \\
+4 & Sincronia com Gêmeo Digital & 11 & 3/4/4 & 5/7/6/1 & 6/11/6 & 10/4 & 3/9 & 9/2 & 11 \\
+5 & Envelope analógico + Petri & 1 & 0/1/0 & 0/1/0/0 & 1/0/0 & 0/1 & 0/0 & 1/0 & 0 \\
+6 & MADRL com CTDE & 10 & 0/10/0 & 4/1/10/0 & 10/10/1 & 9/6 & 9/2 & 3/7 & 1 \\
+7 & Meta-heurística / convexa & 6 & 2/1/3 & 6/1/1/0 & 5/6/0 & 6/2 & 5/2 & 3/3 & 0 \\
+8 & SLAM colaborativo & 2 & 0/1/1 & 2/2/0/0 & 2/1/1 & 1/1 & 0/2 & 1/1 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:patprofile}
+\end{table*}
+
+\subsection{Descrição dos Padrões}
+\textbf{Nuvem--Névoa--Robô em camadas (Fig.~\ref{fig:arch1}).} A percepção sobe dos robôs até a nuvem passando por nós de névoa ou borda, e as diretivas descem. O padrão aparece na supervisão de enxames com análise e humano no circuito, na inspeção industrial, no \textit{offloading} de tarefas e no SLAM visual-inercial~\cite{g.s.ramosARCogNETAerialRobot2024, kivrakCyberphysicalSystemArchitecture2024, zhangTaskOffloadingUAVAssisted2025, liuEdgeAssistedMultiRobotVisualInertial2025}. Separar escalas de tempo convém a missões com percepção pesada, mas o atraso de ida e volta mantém a nuvem fora das malhas de tempo crítico.
+
+\textbf{Plano de controle central SDN (Fig.~\ref{fig:arch2}).} Um controlador OpenFlow acima de VANTs gerentes e drones de computação separa a sinalização de controle do encaminhamento de dados~\cite{juMultiUAVAssistedTask2024, guoMultiUAVCooperativeTask2024}. Sua visão global apoia o balanceamento de carga, por aprendizado em um caso~\cite{juMultiUAVAssistedTask2024} e por otimização cooperativa no outro~\cite{guoMultiUAVCooperativeTask2024}. Ambos dependem de um plano de controle alcançável e são avaliados apenas em simulação.
+
+\textbf{Coordenação assistida por LLM (Fig.~\ref{fig:arch3}).} Este padrão de 2025--2026 coloca um modelo fundacional entre os objetivos humanos e a execução dos robôs. Seu papel vai da alocação de tarefas com geração de código em cada robô~\cite{borateCoMuRoSLLMbasedGeneralizable2026}, mostrada na figura, à síntese verificada de código multifabricante~\cite{leeLLMBasedAdaptiveControl2026}, ao apoio como crítico dentro de um gêmeo cognitivo~\cite{tongGNNLLMHybridCognitive2026} e ao particionamento de regiões antes do MADRL~\cite{zhuTaskOffloadingLLMEnhanced2025}. A generalização é seu atrativo; a verificação das ações geradas é sua principal questão em aberto.
+
+\textbf{Gêmeo Digital com sincronia bidirecional (Fig.~\ref{fig:arch4}).} Uma contraparte virtual sincronizada com a frota apoia treinamento, verificação, monitoramento ou interfaces de operador; a Tabela~\ref{tab:twinroles} detalha os papéis das 11 instâncias. Nove são heterogêneas, nove usam WLAN (sete exclusivamente) e nenhuma executa apenas a bordo.
+
+\textbf{Envelope analógico de segurança + rede de Petri (Fig.~\ref{fig:arch5}).} Encontrado apenas no Guarded Swarms~\cite{borghoffGuardedSwarmsBuilding2026}, este padrão coloca circuitos analógicos no caminho do atuador, de modo que comandos inseguros possam ser vetados independentemente do software. Por enquanto é uma proposta arquitetural: o estudo de caso com dois robôs é ilustrativo, sem validação em hardware.
+
+\textbf{MADRL com CTDE (Fig.~\ref{fig:arch6}).} Atores locais são treinados contra um crítico centralizado e, em tempo de execução, agem sobre observações locais~\cite{caoAAVSwarmCooperative2025, qinDRLBasedResourceAllocation2024, yuJointCooperativeComputation2024, yanJointUAVTrajectory2026, zhaoMultiAgentDeepReinforcement2022, zuoMultiAgentDeepReinforcement2026, hwangMultiagentDeepReinforcement2025, zakaryiaTaskOffloadingResource2025, zhangTaskOffloadingUAVAssisted2025, zhuTaskOffloadingLLMEnhanced2025}. Variantes lidam com escala e ações híbridas por meio de críticos com atenção~\cite{zuoMultiAgentDeepReinforcement2026}, mensagens aprendidas~\cite{hwangMultiagentDeepReinforcement2025} ou ramificação de ações~\cite{yuJointCooperativeComputation2024}. Com exceção de Cao \textit{et al.}~\cite{caoAAVSwarmCooperative2025}, que relatam voos reais, todos são avaliados apenas em simulação.
+
+\textbf{Decomposição meta-heurística / convexa (Fig.~\ref{fig:arch7}).} Problemas acoplados são divididos em blocos resolvidos por busca populacional~\cite{yuBountyHunterOptimizer2026a, jiaDynamicTrajectoryOptimization2026}, métodos convexos~\cite{sunMultiObjectiveOptimizationMultiUAVAssisted2024} ou ambos em alternância~\cite{wangJointOptimizationTask2026}. Variantes relacionadas combinam agrupamento com NSGA-II~\cite{vargheseHybridCoordinationFramework2026} ou aninham o TD3 sob a evolução diferencial~\cite{tanMultiUAVEnabledCollaborativeEdge2024}. A abordagem evita o custo de treinamento do RL, mas a resolução iterativa é cara quando a topologia muda rapidamente.
+
+\textbf{SLAM colaborativo (Fig.~\ref{fig:arch8}).} Os robôs fazem o rastreamento localmente e compartilham descritores compactos em vez de imagens brutas. As duas instâncias diferem no local da fusão: o Swarm-SLAM~\cite{lajoieSwarmSLAMSparseDecentralized2024} é totalmente descentralizado sobre enlaces ad hoc em ROS~2, como na figura, enquanto Liu \textit{et al.}~\cite{liuEdgeAssistedMultiRobotVisualInertial2025} usam um projeto centralizado robô--borda--nuvem, com fusão global na nuvem.
+
+Fora desses modelos, estudos individuais contribuem com mecanismos como hierarquias espaço--ar~\cite{y.-t.liAIEnabledDigitalTwinDriven15Aug.152026, wangClusterBasedMultiAgentTask2026, qinDRLBasedResourceAllocation2024, h.zhaoJointOptimizationSensing2026}, \textit{jamming} na camada física~\cite{zhangTaskOffloadingTrajectory2024}, consenso resiliente a falhas bizantinas~\cite{cuiResilientConsensusControl2025}, controle de filas por Lyapunov~\cite{qinJointTaskAllocation2024, yanJointUAVTrajectory2026, h.zhaoJointOptimizationSensing2026}, mensagens aprendidas entre agentes~\cite{hwangMultiagentDeepReinforcement2025}, divisão colaborativa de DNNs~\cite{zhaiDeepReinforcementLearningBased2026}, tratamento de espaços de ação híbridos~\cite{haoJointTaskOffloading2024, wuJointTaskOffloading2024} e comunicação ROS~2/DDS ciente de QoS~\cite{joGenerationCriticalInformation2025}.
+
+%=====================================================================
+%=====================================================================
+\section{Discussão no Ambiente do Continuum Físico-Cibernético}
+\label{sec:discussion}
+Em um continuum conectado, robôs, nós de borda ou névoa e serviços de nuvem atuam como um único sistema, unidos por enlaces cujo atraso e confiabilidade variam com a distância, a carga e o movimento, enquanto uma contraparte virtual pode acompanhar a frota física. Esta seção lê os resultados das Seções~\ref{sec:results}--\ref{sec:patterns} nesse ambiente. A Fig.~\ref{fig:continuum} posiciona as principais contagens no continuum.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    tier/.style={draw=black!75, thick, rounded corners=2pt, align=center, minimum width=4.4cm, minimum height=0.85cm},
+    side/.style={draw=black!75, thick, dashed, rounded corners=2pt, align=center, text width=2.35cm, inner sep=4pt},
+    link/.style={{Stealth}-{Stealth}, thick}
+]
+\node[tier, fill=gray!8] (cloud) at (0,0) {\textbf{Nuvem}\\ usada em 10 estudos};
+\node[tier, fill=gray!18] (edge) at (0,-1.55) {\textbf{Borda/Névoa}\\ usada em 42 estudos};
+\node[tier, fill=gray!30] (robot) at (0,-3.55) {\textbf{Equipe de robôs}\\ computação a bordo em 40 estudos\\ enlaces ad hoc entre agentes em 22};
+\node[tier, draw=black!45, minimum height=0.55cm] (phys) at (0,-5.0) {Ambiente físico};
+\draw[link] (cloud) -- node[right] {enlaces de área ampla} (edge);
+\draw[link] (edge) -- node[right, align=left] {enlaces de infraestrutura\\ em 40 estudos} (robot);
+\draw[link] (robot) -- node[right] {sensoriamento, atuação} (phys);
+\node[side] (twin) at (3.85,-1.55) {\textbf{Contraparte virtual}\\ 11 Gêmeos Digitais\\ 1 Modelo Digital\\ 34 estudos: nenhuma};
+\draw[link, dashed] (twin.south) |- node[pos=0.25, right] {estado} (robot.east);
+\end{tikzpicture}
+\caption{O corpus primário ($N=46$) mapeado no continuum físico-cibernético. Um estudo pode usar várias camadas e tipos de enlace; apenas cinco usam as três camadas de computação juntas.}
+\label{fig:continuum}
+\end{figure}
+
+\subsection{Interpretação dos Resultados ao Longo do Continuum}
+\textbf{Robô e borda.} Nesta amostra, o continuum tem, em geral, duas camadas. Robô mais Borda/Névoa é de longe a combinação mais comum, e 42 estudos colocam computação na borda ou na névoa; assim, a maioria dos projetos põe pelo menos parte da malha de coordenação do outro lado de um enlace. Na MEC aérea, o próprio robô voador é o servidor de borda: movê-lo altera ao mesmo tempo a posição do recurso computacional e a qualidade do canal, o que ajuda a explicar por que tarefas, movimento e recursos são tantas vezes otimizados juntos. Apenas quatro estudos executam inteiramente a bordo.
+
+\textbf{Borda e nuvem.} A nuvem aparece em 10 estudos, e os exemplos mais claros lhe atribuem funções que toleram atraso, como fechamento de laços, análise global, treinamento offline e supervisão humana~\cite{g.s.ramosARCogNETAerialRobot2024, liuEdgeAssistedMultiRobotVisualInertial2025, wangTransferReinforcementLearning2025}. Como projeto de rede, isso é sensato: quanto mais distante a camada, mais lenta deve ser a malha que ela fecha. Por outro lado, apenas cinco estudos usam as três camadas juntas, de modo que o corpus diz pouco sobre a orquestração de funções de ponta a ponta.
+
+\textbf{Físico e virtual.} Doze estudos mantêm uma contraparte virtual. Um gêmeo acrescenta uma segunda malha à rede: o estado precisa fluir para dentro para mantê-lo atualizado, e verificações ou comandos precisam fluir de volta, disputando recursos com o tráfego da missão. Kivrak \textit{et al.} lidam com isso por meio de subamostragem, compressão e gerenciamento dinâmico de banda~\cite{kivrakCyberphysicalSystemArchitecture2024}. Em nossa leitura, a utilidade de um gêmeo para decisões em tempo de execução é limitada pela idade do seu estado, o que é uma razão para relatar o atraso de sincronização.
+
+\textbf{Duas pontas da mesma pilha.} A Tabela~\ref{tab:netprofile} sugere que o continuum está sendo construído a partir de duas pontas. A MEC aérea trabalha do rádio para cima: enlaces celulares, alocação de recursos e políticas aprendidas, sem middleware robótico. A maioria dos demais estudos trabalha do software do robô para baixo: WLAN, pilhas frequentemente baseadas em ROS e, em alguns casos, protótipos físicos, com a rede muitas vezes tomada como dada. Um CPS multirrobô implantado precisa das duas.
+
+\subsection{O Que Funcionou: Resultados Favoráveis}
+\textbf{Enviar menos.} O DPDTS corta redes neurais profundas em uma camada adequada e relata menor atraso e melhor eficiência energética que seus \textit{benchmarks} em simulação~\cite{zhaiDeepReinforcementLearningBased2026}. A compressão sem perdas de dados de quadros-chave reduziu a banda usada sem perder precisão no SLAM~\cite{liuEdgeAssistedMultiRobotVisualInertial2025}. A priorização de fechamentos de laço reduz a comunicação no Swarm-SLAM, que também foi executado em três robôs sobre uma rede ad hoc~\cite{lajoieSwarmSLAMSparseDecentralized2024}. A nosso ver, decidir o que precisa atravessar o enlace é a ideia mais transferível do corpus, porque não está presa a um rádio específico.
+
+\textbf{Aprendizado e otimização na borda.} Tan \textit{et al.} relatam consumo de energia 32,4\% menor e taxa de conclusão de tarefas, em média, 30\% maior que a de seus \textit{benchmarks}~\cite{tanMultiUAVEnabledCollaborativeEdge2024}, e o DEMAT relata eficiência energética até 59,6\% maior que a do DDPG~\cite{y.-t.liAIEnabledDigitalTwinDriven15Aug.152026}. Com mensagens aprendidas e orientadas à tarefa, VANTs descentralizados chegaram perto de um esquema centralizado ideal~\cite{hwangMultiagentDeepReinforcement2025}, o que sugere que mensagens bem escolhidas podem substituir boa parte da visão global de um nó central. Os três resultados vêm de simulação, cada um contra seus próprios \textit{baselines} e modelo de canal; por isso, os percentuais não podem ser comparados entre si.
+
+\textbf{Planejar para enlaces rompidos e garantias de entrega.} O SLEI3D planeja encontros para que subgrupos de robôs e uma estação móvel em solo se coordenem sem conectividade global; foi testado com até 48 robôs em simulação e sete em hardware e mostra robustez à perda de comunicação~\cite{j.chenSLEI3DSimultaneousExploration2026}. Jo \textit{et al.} verificam, em simulação e em robôs físicos, que \texttt{RELIABLE} com \texttt{TRANSIENT\_LOCAL} produz o comportamento mais consistente entre as configurações de QoS testadas~\cite{joGenerationCriticalInformation2025}. Cui \textit{et al.} preservam o consenso sob ataques bizantinos acrescentando arestas ao grafo, com um experimento de voo~\cite{cuiResilientConsensusControl2025}. Esses estudos tratam a rede como algo que pode falhar.
+
+\textbf{Gêmeos antes da implantação.} Cao \textit{et al.} treinam com um gêmeo digital e depois voam o enxame~\cite{caoAAVSwarmCooperative2025}, e gêmeos em RV ou Unity3D verificam trajetórias antes da execução~\cite{ooDigitalTwinenabledMultirobot2025, z.liuConstrucTwinDigitalTwinDriven2026}. São mais escassas as evidências de gêmeos como componentes de tempo de execução sobre enlaces restritos; o monitor com banda gerenciada de Kivrak \textit{et al.}, por exemplo, é demonstrado em simulação~\cite{kivrakCyberphysicalSystemArchitecture2024}.
+
+\subsection{O Que Não Funcionou: Resultados Fracos ou Desfavoráveis}
+\textbf{A rede é quase sempre modelada, não exercitada.} Todos os 28 estudos de MEC aérea param na simulação, em que os enlaces normalmente entram no solver como equações de capacidade ou de interferência, e nenhum nomeia um middleware robótico. Enfileiramento na pilha de software, retransmissões, descoberta, serialização, perdas em rajadas e desconexões ficam fora desses modelos, e nossa codificação não registra nenhum teste dessas políticas sob perdas em rajadas ou quedas de enlace. Uma redução de latência obtida assim é uma afirmação sobre o modelo; ela não mostra qual será a cauda do atraso em um sistema implantado.
+
+\textbf{As duas metades da pilha raramente se encontram.} Os estudos que usam ROS o tratam, em geral, como um duto transparente; apenas um perfila a QoS do DDS, SDN aparece em dois estudos, e Zenoh e TSN em nenhum. O ConstrucTwin, que estima a qualidade 5G dentro de um gêmeo que também aciona uma pilha de controle em ROS~2, é uma rara ponte~\cite{z.liuConstrucTwinDigitalTwinDriven2026}. Para CPS, essa é uma fraqueza séria, porque o atraso visto pela malha de controle se acumula ao longo do rádio, da rede e do middleware.
+
+\textbf{Dependência de infraestrutura.} Enlaces de infraestrutura aparecem em 40 estudos, incluindo todos os 28 de MEC aérea, onde um VANT atuando como estação-base também conta como infraestrutura. Projetos em estrela e baseados em controlador oferecem visão global, mas concentram o risco no nó que a detém. Apenas seis estudos funcionam sem infraestrutura, nenhum deles de MEC aérea.
+
+\textbf{Integração rasa.} A maioria dos estudos não tem contraparte virtual, nenhum é codificado como Sombra Digital, apenas dois dos 11 gêmeos são codificados como validados em hardware e apenas cinco estudos usam as três camadas de computação. Um caminho fechado do robô físico até a nuvem e de volta, passando por um modelo sincronizado, continua raro nesta amostra.
+
+\textbf{Salvaguardas isoladas e IA generativa parcialmente verificada.} Cada mecanismo de segurança ou proteção trata de uma única ameaça. O CoMuRoS teve sucesso em 9/10 ensaios de recuperação de objetos, 8/8 de transporte e 5/5 com assistência humana em robôs físicos, mas essas amostras são pequenas e nenhuma verificação do código gerado é descrita~\cite{borateCoMuRoSLLMbasedGeneralizable2026}; Lee \textit{et al.} verificam antes da execução, mas apenas em simulação e verificações analíticas~\cite{leeLLMBasedAdaptiveControl2026}. Daí surge uma questão de redes: onde esses modelos devem executar e como a equipe deve se comportar quando o enlace até eles fica lento ou se perde.
+
+\subsection{Implicações para o Projeto de Redes}
+Extraímos cinco recomendações para CPS multirrobô. Elas são nossa leitura das evidências, não prescrições testadas.
+\begin{itemize}
+    \item Declarar qual malha cada enlace fecha e quanto atraso e perda ela tolera, e posicionar as funções de acordo: segurança e controle de tempo crítico a bordo, percepção e planejamento local na borda, funções globais e offline na nuvem.
+    \item Relatar distribuições de atraso, jitter e perda medidas em uma pilha de protocolos real, e não apenas o atraso médio de um modelo de capacidade.
+    \item Tratar o middleware e seu perfil de QoS como variáveis de projeto, ao lado de potência, espectro e trajetória.
+    \item Reduzir o que precisa atravessar um enlace antes de destinar a ele uma fatia maior do canal, particionando modelos, comprimindo e priorizando dados.
+    \item Definir o que a equipe faz quando um enlace se degrada ou desaparece, por meio de protocolos intermitentes ou de um modo de contingência a bordo.
+\end{itemize}
+
+\subsection{Problemas de Pesquisa em Aberto}
+\label{sec:gaps}
+A Tabela~\ref{tab:openproblems} lista oito problemas que a literatura revisada deixa em aberto. Cada um se apoia em contagens da classificação ou em limitações declaradas pelos autores dos estudos e das revisões. As contagens descrevem esta amostra dos mais bem ordenados, não a área inteira.
+
+\begin{table*}[!t]
+\caption{Problemas de pesquisa em aberto, evidências e direções de pesquisa}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Problema em aberto} & \textbf{Evidência} & \textbf{Direção de pesquisa} \\
+\midrule
+\textbf{P1.} Validação além da simulação & 31 dos 46 estudos, incluindo todos os 28 de MEC aérea, usam apenas simulação; seis relatam validação em hardware. & Avaliar políticas de \textit{offloading} e de trajetória em bancadas ou com \textit{hardware-in-the-loop}, relatando a distância entre simulação e realidade. \\
+\midrule
+\textbf{P2.} Coordenação em redes degradadas & 40 estudos dependem de enlaces de infraestrutura, um usa contato oportunístico e nenhum coordena implicitamente. & Treinar e avaliar políticas sob perda, jitter e desconexão; estender protocolos intermitentes~\cite{j.chenSLEI3DSimultaneousExploration2026} e a adaptação de QoS~\cite{joGenerationCriticalInformation2025}. \\
+\midrule
+\textbf{P3.} Coprojeto de middleware e rede & Nenhum estudo de MEC aérea nomeia um middleware robótico. No corpus inteiro, apenas um estudo avalia a QoS do DDS~\cite{joGenerationCriticalInformation2025}, e Zenoh e TSN estão ausentes. & Comparar ROS~2/DDS e Zenoh entre as camadas; coprojetar fatiamento de rede ou TSN com \textit{offloading} e controle. \\
+\midrule
+\textbf{P4.} Acoplamento digital demonstrado & Nenhum estudo é codificado como Sombra Digital; dos 11 Gêmeos Digitais, dois são codificados como validados em hardware~\cite{caoAAVSwarmCooperative2025, cuiResilientConsensusControl2025}. & Relatar direção, automação, latência e fidelidade de cada fluxo de dados e testar a malha fechada em ativos físicos. \\
+\midrule
+\textbf{P5.} Orquestração de ponta a ponta no continuum & Apenas cinco estudos usam Robô, Borda/Névoa e Nuvem juntos. & Posicionar e migrar funções entre as três camadas sob orçamentos explícitos de atraso, energia e banda. \\
+\midrule
+\textbf{P6.} Segurança e proteção combinadas & Os mecanismos tratam ameaças isoladas; o envelope analógico de~\cite{borghoffGuardedSwarmsBuilding2026} ainda não foi validado empiricamente. & Combinar em camadas segurança física, resiliência a falhas e proteção do enlace, e avaliá-las sob falhas e ataques simultâneos. \\
+\midrule
+\textbf{P7.} Coordenação verificável com LLM/VLM & Quatro estudos. A verificação se apoia em simulação e verificações analíticas~\cite{leeLLMBasedAdaptiveControl2026} ou não é descrita para o código gerado~\cite{borateCoMuRoSLLMbasedGeneralizable2026}; este último também relata amostras pequenas em hardware e sobrecusto de tokens. & Verificação em tempo de execução, recuperação de falhas irrecuperáveis, orçamentos de latência e ensaios físicos maiores. \\
+\midrule
+\textbf{P8.} Interoperabilidade e \textit{benchmarks} comuns & Revisões relatam interoperabilidade limitada entre fabricantes e ausência de \textit{benchmarks} de QoS~\cite{m.adilEffectiveCommunicationManagement01Feb.12026}, além da falta de critérios padronizados de avaliação~\cite{rizk2019cooperative}. & Cenários, registros de tráfego de rede, métricas e arquiteturas de referência compartilhados para frotas heterogêneas. \\
+\bottomrule
+\end{tabularx}
+\label{tab:openproblems}
+\end{table*}
+
+Vários desses problemas não são novos. Rizk \textit{et al.} já pediam validação no mundo real, arcabouços unificados de ponta a ponta e melhor entendimento de quando o humano no circuito ajuda~\cite{rizk2019cooperative}; Orr e Dutta apontaram a escalabilidade e a transferência da simulação para o real~\cite{orr2023multi}; e Mansoor \textit{et al.} relatam que desafios de roteamento permanecem em FANETs, onde mobilidade, enlaces intermitentes e limites de energia coincidem~\cite{mansoorFreshLookRouting2023}. Os estudos primários apontam na mesma direção: Liu \textit{et al.} planejam aplicar seu arcabouço de SLAM a mais sistemas reais~\cite{liuEdgeAssistedMultiRobotVisualInertial2025}, Borghoff \textit{et al.} deixam a validação empírica para trabalhos futuros~\cite{borghoffGuardedSwarmsBuilding2026} e Oo \textit{et al.} observam que combinar RV com controle em tempo real exige rede e computação robustas~\cite{ooDigitalTwinenabledMultirobot2025}. Entre os oito, P1--P3 são, a nosso ver, os mais urgentes, porque determinam se os ganhos relatados sobrevivem em redes reais.
+
+A pequena participação de frotas terrestres e mistas não é listada como lacuna, pois pode resultar da exportação ordenada por citações, e não da área em si.
+
+\subsection{Limitações desta Revisão}
+\label{sec:limits}
+Os desvios da Seção~\ref{sec:deviations} delimitam a interpretação destes resultados. Primeiro, a exportação por ordem de citações e o corte nos 50 primeiros favorecem comunidades grandes e muito citadas, como a MEC assistida por VANTs; o termo de atualidade só atua dentro do conjunto exportado, 2026 estava incompleto em 6 de novembro de 2026 e as contagens de exclusão por critério não estão disponíveis. Segundo, os pesos da ordenação foram definidos por julgamento, e o teste posterior da Tabela~\ref{tab:sensitivity} mostra que alguns dos 50 registros selecionados dependem deles; a relevância é lexical, e não foi aplicada avaliação de risco de viés. Terceiro, as buscas cobriram registros em inglês na Scopus, IEEE Xplore e Web of Science, sem consultar diretamente a ACM Digital Library ou a SpringerLink. Por fim, um único revisor codificou todos os estudos, sem concordância entre avaliadores; por isso, as categorias que exigem julgamento, como a distinção entre Sombra Digital e Gêmeo Digital, são as de maior incerteza.
+
+%=====================================================================
+\section{Conclusão}
+\label{sec:conclusion}
+Este artigo examinou a coordenação de sistemas multirrobôs ao longo do continuum físico-cibernético e até que ponto a rede de suporte é tratada como parte do problema. Introduzimos a RC-SCF e a aplicamos a 46 artigos primários de periódico selecionados a partir de 11.563 registros.
+
+Os resultados mostram uma amostra centrada na borda: 91,3\% dos estudos usam nós de Borda/Névoa, 21,7\% a nuvem e apenas cinco as três camadas de computação. A coordenação se apoia em mensagens explícitas e, sobretudo, em enlaces de infraestrutura (40 estudos). O corpus se divide em 28 estudos de MEC aérea, que otimizam recursos de rádio e de computação, mas são todos avaliados em simulação e sem middleware robótico, e 18 outros estudos, que concentram todas as seis validações em hardware e todas as pilhas de middleware, embora apenas alguns deles examinem a própria rede. A seleção é razoavelmente estável em relação aos pesos da ordenação, mantendo de 42 a 48 dos 50 registros sob deslocamentos isolados.
+
+Para redes em CPS, os resultados mais úteis são os que decidem o que precisa atravessar um enlace e o que fazer quando ele falha: particionamento de modelos e de \textit{pipelines}, priorização de dados, comunicação intermitente e perfilamento de QoS. O que falta em grande parte são evidências de que os ganhos relatados se mantêm em pilhas de protocolos reais e em enlaces degradados. Os próximos passos são a avaliação em bancadas ou com \textit{hardware-in-the-loop}, experimentos com atraso, jitter e perda medidos e o projeto conjunto de middleware robótico com a otimização de borda e de rede. Um segundo codificador e uma triagem mais ampla também fortaleceriam a revisão.
+
+% --- Verifique a política da disciplina ou do veículo sobre uso de IA; depois descomente e ajuste ---
+% \section*{Agradecimentos}
+% Uma ferramenta de IA generativa (Claude, Anthropic) foi usada para revisar a redação e a
+% organização deste manuscrito e de suas figuras, redigir novos trechos
+% (incluindo partes da introdução, da discussão e da conclusão), executar as
+% análises posteriores, traduzir o texto para o português e conferir contagens e
+% referências. Os autores revisaram o conteúdo e assumem total responsabilidade por ele.
+
+\section*{Disponibilidade de Dados e Código}
+Os dados e o código deste estudo estão disponíveis em \url{https://github.com/SauloJose/RCCFS--Search}, incluindo:
+\begin{itemize}
+    \item A planilha de codificação usada na extração de dados;
+    \item A base de registros sem duplicatas usada na ordenação;
+    \item A exportação Zotero (RIS) dos 50 registros mais bem ordenados;
+    \item O \textit{notebook} que calcula a ordenação dos candidatos.
+\end{itemize}
+O script das análises posteriores da Seção~\ref{sec:posthoc} acompanha os arquivos-fonte deste artigo (\texttt{supplement/analysis.py}).
+
+\bibliographystyle{IEEEtran}
+\bibliography{main}
+
+\appendices
+\section{Strings de Busca}
+\label{app:strings}
+Todas as buscas foram executadas em 6 de novembro de 2026. Os grupos de termos $N_1$ (frota), $N_2$ (comunicação), $N_3$ (integração ciberfísica) e $H$ (heterogeneidade) são os da Seção~\ref{sec:search}. Cada string abaixo é o texto exato submetido, com o texto dos grupos escrito por extenso. Para termos ambíguos, usaram-se apenas expressões de várias palavras (por exemplo, ``edge computing'', e não \texttt{edge}), e a sigla DDS é escrita por extenso como ``data distribution service''.
+
+\textbf{Scopus} (consulta avançada, campo \texttt{TITLE-ABS-KEY}; ano, idioma e tipo de documento estão na string).
+
+\textbf{S1}
+\begin{qbox}
+TITLE-ABS-KEY(\grpA{} AND \grpC) AND PUBYEAR > 2019 AND PUBYEAR < 2027 AND LANGUAGE(english) AND (DOCTYPE(ar) OR DOCTYPE(cp))
+\end{qbox}
+\textbf{S2}
+\begin{qbox}
+TITLE-ABS-KEY(\grpA{} AND \grpB) AND PUBYEAR > 2019 AND PUBYEAR < 2027 AND LANGUAGE(english) AND (DOCTYPE(ar) OR DOCTYPE(cp))
+\end{qbox}
+\textbf{S3}
+\begin{qbox}
+TITLE-ABS-KEY(\grpA{} AND \grpH{} AND (\grpB{} OR \grpC)) AND PUBYEAR > 2019 AND PUBYEAR < 2027 AND LANGUAGE(english) AND (DOCTYPE(ar) OR DOCTYPE(cp))
+\end{qbox}
+
+\textbf{Web of Science Core Collection} (busca avançada, etiqueta de campo \texttt{TS}; filtros na string).
+
+\textbf{S1}
+\begin{qbox}
+TS=(\grpA{} AND \grpC) AND PY=(2020-2026) AND LA=English AND DT=(Article OR Proceedings Paper)
+\end{qbox}
+\textbf{S2}
+\begin{qbox}
+TS=(\grpA{} AND \grpB) AND PY=(2020-2026) AND LA=English AND DT=(Article OR Proceedings Paper)
+\end{qbox}
+\textbf{S3}
+\begin{qbox}
+TS=(\grpA{} AND \grpH{} AND (\grpB{} OR \grpC)) AND PY=(2020-2026) AND LA=English AND DT=(Article OR Proceedings Paper)
+\end{qbox}
+
+\textbf{IEEE Xplore} (busca avançada). O mesmo texto foi inserido em três linhas de campo, \textit{Document Title}, \textit{Abstract} e \textit{Author Keywords}, unidas por OR. Os anos 2020--2026 e os tipos de conteúdo \textit{Journals} e \textit{Conferences} foram definidos nos filtros da interface.
+
+\textbf{S1}
+\begin{qbox}
+\grpA{} AND \grpC
+\end{qbox}
+\textbf{S2}
+\begin{qbox}
+\grpA{} AND \grpB
+\end{qbox}
+\textbf{S3}
+\begin{qbox}
+\grpA{} AND \grpH{} AND (\grpB{} OR \grpC)
+\end{qbox}
+
+\section{Especificação da Pontuação}
+\label{app:score}
+\textbf{Texto de escopo.} O vetor $\vec{S}$ da Eq.~\eqref{eq:tfidf} foi construído a partir do texto a seguir (mantido em inglês, como foi usado), que codifica as questões de pesquisa e os termos da RC-SCF:
+\begin{quote}\footnotesize\itshape
+\begin{otherlanguage*}{english}
+Coordination of heterogeneous multi-robot systems and swarms in the cyber-physical computing continuum. Middlewares and communication protocols: ROS 2, DDS, Zenoh, latency, throughput, and QoS requirements. Processing and task offloading distribution across onboard robot, local edge, fog computing, and cloud infrastructure. Digital coupling and integration: Digital Model, Digital Shadow, and Digital Twin frameworks. Communication modes and topologies: explicit and implicit data exchange, ad-hoc MANET, FANET, cellular 5G, 6G, and URLLC networks. Decision-making architectures and methods: centralized, decentralized, and hierarchical structures using optimization, rules, heuristics, deep reinforcement learning, and negotiation protocols. Coordination scope: multi-UAV, multi-UGV, mixed fleets, task allocation, trajectory planning, movement control, and shared resource management.
+\end{otherlanguage*}
+\end{quote}
+\textbf{Configurações.} Os metadados $T_i$ de cada candidato são a concatenação de título, resumo e palavras-chave dos autores. Os textos são vetorizados com TF-IDF sobre n-gramas de 1 a 2 termos, com remoção das \textit{stop words} do inglês, e a relevância é a similaridade de cosseno entre $\vec{S}$ e $\vec{T}_i$. Relevância, atualidade e densidade de citações passam por normalização mín--máx sobre os 758 candidatos, e a pontuação final é a soma ponderada da Eq.~\eqref{eq:score}, com pesos 0,45, 0,35 e 0,20. A densidade de citações usa $\text{Cit}_{\text{year}} = \text{Citations}/(2026-Y_i+1)$. Como declarado na Seção~\ref{sec:scoring}, os pesos foram escolhidos por julgamento; a Tabela~\ref{tab:sensitivity} apresenta um teste posterior de seu efeito.
+
+\section{Matriz de Classificação por Estudo}
+\label{app:matrix}
+As Tabelas~\ref{tab:matrixA} e~\ref{tab:matrixB} listam a classificação dos 46 estudos primários na ordem da planilha de codificação. As dimensões multirrótulo listam todos os subníveis atribuídos; ``Caso/bench.'' significa estudo de caso ou conjunto de dados de \textit{benchmark}, e ``--'' na coluna Digital indica que não há contraparte virtual.
+
+\begin{table*}[!t]
+\caption{Classificação RC-SCF por estudo (estudos primários 1--23, na ordem da planilha de codificação)}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\rowcolors{2}{gray!10}{white}
+\begin{tabularx}{\textwidth}{@{}r l r >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.3cm} c c l >{\raggedright\arraybackslash}p{1.55cm} >{\raggedright\arraybackslash}p{1.35cm} l l@{}}
+\toprule
+\textbf{ID} & \textbf{Ref.} & \textbf{Ano} & \textbf{Escopo} & \textbf{Estrutura} & \textbf{Método} & \textbf{Process.} & \textbf{Digital} & \textbf{Regime} & \textbf{Troca} & \textbf{Topologia} & \textbf{Tecnologia} & \textbf{Frota} & \textbf{Validação} \\
+\midrule
+1 & \cite{juMultiUAVAssistedTask2024} & 2024 & Tarefas, Movimento, Recursos & Hierárq. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular, WLAN & Homog. & Simulação \\
+2 & \cite{wangTransferReinforcementLearning2025} & 2025 & Tarefas & Central. & Aprend. & Borda/Névoa, Nuvem & Gêmeo & Offline & Explícita & Infra. & WLAN & Heterog. & Caso/bench. \\
+3 & \cite{caoAAVSwarmCooperative2025} & 2025 & Tarefas, Movimento & Descentr. & Aprend. & Robô, Borda/Névoa & Gêmeo & Online & Explícita & Ad hoc & WLAN, Curto & Homog. & Hardware \\
+4 & \cite{y.-t.liAIEnabledDigitalTwinDriven15Aug.152026} & 2026 & Recursos & Descentr. & Otim., Aprend. & Borda/Névoa, Nuvem & Gêmeo & Online & Explícita & Infra. & Celular, Longo & Homog. & Simulação \\
+5 & \cite{g.s.ramosARCogNETAerialRobot2024} & 2024 & Tarefas, Movimento, Recursos & Hierárq. & Regras, Aprend. & Robô, Borda/Névoa, Nuvem & -- & Online & Explícita & Infra., Ad hoc & WLAN & Homog. & Simulação \\
+6 & \cite{yuBountyHunterOptimizer2026a} & 2026 & Tarefas, Movimento, Recursos & Descentr. & Otim. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular, WLAN & Homog. & Simulação \\
+7 & \cite{wangClusterBasedMultiAgentTask2026} & 2026 & Tarefas, Recursos & Hierárq. & Otim., Aprend. & Robô, Borda/Névoa, Nuvem & -- & Online & Explícita & Infra., Ad hoc & Celular, Longo & Heterog. & Simulação \\
+8 & \cite{borateCoMuRoSLLMbasedGeneralizable2026} & 2026 & Tarefas, Movimento & Hierárq. & Regras, Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & WLAN & Heterog. & Hardware \\
+9 & \cite{z.liuConstrucTwinDigitalTwinDriven2026} & 2026 & Tarefas, Movimento & Hierárq. & Otim., Regras & Robô, Borda/Névoa & Gêmeo & Online & Explícita & Infra. & Celular & Heterog. & Caso/bench. \\
+10 & \cite{kivrakCyberphysicalSystemArchitecture2024} & 2024 & Movimento, Recursos & Hierárq. & Otim., Regras & Robô, Borda/Névoa, Nuvem & Gêmeo & Online & Explícita & Infra., Ad hoc & WLAN & Heterog. & Simulação \\
+11 & \cite{chenDeepReinforcementLearning2023} & 2023 & Movimento, Recursos & Central. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Homog. & Simulação \\
+12 & \cite{zhaiDeepReinforcementLearningBased2026} & 2026 & Tarefas, Movimento, Recursos & Central. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Homog. & Simulação \\
+13 & \cite{ooDigitalTwinenabledMultirobot2025} & 2025 & Tarefas, Movimento & Central. & Otim., Regras & Borda/Névoa, Nuvem & Gêmeo & Online & Explícita & Infra. & WLAN & Heterog. & Caso/bench. \\
+14 & \cite{qinDRLBasedResourceAllocation2024} & 2024 & Movimento, Recursos & Descentr. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Homog. & Simulação \\
+15 & \cite{jiaDynamicTrajectoryOptimization2026} & 2026 & Movimento, Recursos & Hierárq. & Otim. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Heterog. & Simulação \\
+16 & \cite{liuEdgeAssistedMultiRobotVisualInertial2025} & 2025 & Movimento, Recursos & Hierárq. & Otim., Regras & Robô, Borda/Névoa, Nuvem & -- & Online & Explícita & Infra. & WLAN & Homog. & Caso/bench. \\
+17 & \cite{zhangEnhancingUAVassistedVehicle2025} & 2025 & Tarefas, Recursos & Descentr. & Aprend. & Robô, Borda/Névoa & Gêmeo & Online & Explícita & Infra., Ad hoc & Celular, WLAN & Heterog. & Simulação \\
+18 & \cite{joGenerationCriticalInformation2025} & 2025 & Tarefas, Recursos & Descentr. & Regras & Robô & -- & Online & Explícita & Ad hoc & WLAN & Heterog. & Hardware \\
+19 & \cite{tongGNNLLMHybridCognitive2026} & 2026 & Tarefas & Hierárq. & Regras, Aprend. & Borda/Névoa, Nuvem & Gêmeo & Online & Explícita & Infra. & WLAN & Heterog. & Caso/bench. \\
+20 & \cite{borghoffGuardedSwarmsBuilding2026} & 2026 & Movimento, Recursos & Descentr. & Regras & Robô & -- & Online & Explícita & Ad hoc & Curto, Outra & Heterog. & Caso/bench. \\
+21 & \cite{vargheseHybridCoordinationFramework2026} & 2026 & Tarefas, Recursos & Central. & Otim., Regras & Borda/Névoa & -- & Online & Explícita & Infra. & WLAN & Heterog. & Simulação \\
+22 & \cite{yuJointCooperativeComputation2024} & 2024 & Tarefas, Movimento, Recursos & Descentr. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Heterog. & Simulação \\
+23 & \cite{h.zhaoJointOptimizationSensing2026} & 2026 & Tarefas, Movimento, Recursos & Descentr. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular, Longo & Heterog. & Simulação \\
+\bottomrule
+\end{tabularx}
+\label{tab:matrixA}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Classificação RC-SCF por estudo (estudos primários 24--46, na ordem da planilha de codificação)}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\rowcolors{2}{gray!10}{white}
+\begin{tabularx}{\textwidth}{@{}r l r >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.3cm} c c l >{\raggedright\arraybackslash}p{1.55cm} >{\raggedright\arraybackslash}p{1.35cm} l l@{}}
+\toprule
+\textbf{ID} & \textbf{Ref.} & \textbf{Ano} & \textbf{Escopo} & \textbf{Estrutura} & \textbf{Método} & \textbf{Process.} & \textbf{Digital} & \textbf{Regime} & \textbf{Troca} & \textbf{Topologia} & \textbf{Tecnologia} & \textbf{Frota} & \textbf{Validação} \\
+\midrule
+24 & \cite{wangJointOptimizationTask2026} & 2026 & Tarefas, Movimento, Recursos & Central. & Otim. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Heterog. & Simulação \\
+25 & \cite{qinJointTaskAllocation2024} & 2024 & Tarefas, Movimento, Recursos & Hierárq. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Heterog. & Simulação \\
+26 & \cite{wuJointTaskOffloading2024} & 2024 & Tarefas, Recursos & Central. & Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Homog. & Simulação \\
+27 & \cite{haoJointTaskOffloading2024} & 2024 & Tarefas, Movimento, Recursos & Central. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Homog. & Simulação \\
+28 & \cite{yanJointUAVTrajectory2026} & 2026 & Tarefas, Movimento, Recursos & Descentr. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular, WLAN & Homog. & Simulação \\
+29 & \cite{leeLLMBasedAdaptiveControl2026} & 2026 & Tarefas, Movimento & Central. & Regras, Aprend. & Borda/Névoa, Nuvem & Gêmeo & Offline & Explícita & Infra. & WLAN & Heterog. & Caso/bench. \\
+30 & \cite{marahMADTwinFrameworkMultiagent2024} & 2024 & Tarefas, Movimento, Recursos & Descentr. & Regras, Negoc. & Robô, Borda/Névoa & Gêmeo & Online & Explícita & Infra. & WLAN & Heterog. & Caso/bench. \\
+31 & \cite{zhaoMultiAgentDeepReinforcement2022} & 2022 & Tarefas, Movimento, Recursos & Descentr. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Homog. & Simulação \\
+32 & \cite{zuoMultiAgentDeepReinforcement2026} & 2026 & Tarefas, Movimento & Descentr. & Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Homog. & Simulação \\
+33 & \cite{sunMultiObjectiveOptimizationMultiUAVAssisted2024} & 2024 & Tarefas, Movimento, Recursos & Hierárq. & Otim. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Homog. & Simulação \\
+34 & \cite{guoMultiUAVCooperativeTask2024} & 2024 & Tarefas, Recursos & Hierárq. & Otim., Negoc. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular, Curto & Heterog. & Simulação \\
+35 & \cite{tanMultiUAVEnabledCollaborativeEdge2024} & 2024 & Tarefas, Movimento, Recursos & Hierárq. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Homog. & Simulação \\
+36 & \cite{hwangMultiagentDeepReinforcement2025} & 2025 & Tarefas, Movimento, Recursos & Descentr. & Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Homog. & Simulação \\
+37 & \cite{chenQoSOrientedTaskOffloading2026} & 2026 & Tarefas, Movimento, Recursos & Central. & Otim., Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Homog. & Simulação \\
+38 & \cite{cuiResilientConsensusControl2025} & 2025 & Movimento & Hierárq. & Otim., Regras & Robô, Borda/Névoa & Gêmeo & Online & Explícita & Infra., Ad hoc & WLAN & Heterog. & Hardware \\
+39 & \cite{zhangSafeEnergyEfficientTrajectory2026} & 2026 & Tarefas, Movimento, Recursos & Descentr. & Aprend., Negoc. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Heterog. & Simulação \\
+40 & \cite{j.chenSLEI3DSimultaneousExploration2026} & 2026 & Tarefas, Movimento & Descentr., Hierárq. & Otim., Regras & Robô, Borda/Névoa & Modelo & Online & Explícita & Ad hoc, Oport. & WLAN, Curto & Heterog. & Hardware \\
+41 & \cite{lajoieSwarmSLAMSparseDecentralized2024} & 2024 & Movimento, Recursos & Descentr. & Otim., Regras & Robô & -- & Online & Explícita & Ad hoc & WLAN & Heterog. & Hardware \\
+42 & \cite{zakaryiaTaskOffloadingResource2025} & 2025 & Tarefas, Movimento, Recursos & Descentr. & Regras, Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Heterog. & Simulação \\
+43 & \cite{zhangTaskOffloadingTrajectory2024} & 2024 & Tarefas, Movimento, Recursos & Hierárq. & Otim., Negoc. & Robô, Borda/Névoa & -- & Online & Explícita & Infra. & Celular & Homog. & Simulação \\
+44 & \cite{zhangTaskOffloadingUAVAssisted2025} & 2025 & Tarefas, Recursos & Descentr. & Aprend. & Robô, Borda/Névoa, Nuvem & -- & Online & Explícita & Infra. & Celular & Heterog. & Simulação \\
+45 & \cite{zhuTaskOffloadingLLMEnhanced2025} & 2025 & Tarefas, Movimento & Descentr. & Aprend. & Robô, Borda/Névoa & -- & Online & Explícita & Infra., Ad hoc & Celular & Homog. & Simulação \\
+46 & \cite{denguirGenericFrameworkMission2024} & 2024 & Tarefas, Movimento, Recursos & Descentr. & Otim., Regras & Robô & -- & Online & Explícita & Ad hoc & WLAN & Heterog. & Caso/bench. \\
+\bottomrule
+\end{tabularx}
+\label{tab:matrixB}
+\end{table*}
+
+\end{document}
