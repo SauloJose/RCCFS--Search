@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1796302859.82339 "main.aux" "main.bbl" "main" 1796302864.16931 0
+["bibtex main"] 1796303397.97348 "main.aux" "main.bbl" "main" 1796303404.27587 0
   "./main.bib" 1796302487 130936 e4f325fb15d7532661c306489ac7ee8f ""
   "C:/Users/saulo/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst" 1440622569 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
-  "main.aux" 1796302863 49166 141dd57411dacdb9f420e2f9dd62b954 "pdflatex"
+  "main.aux" 1796303403 49166 8d7e57132987745b32b5df41cde474d3 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796302860.22612 "c:/Users/saulo/Desktop/Mestrado/Redes de CPS/Artigo - Português/main.tex" "main.pdf" "main" 1796302864.17011 0
+["pdflatex"] 1796303398.41543 "c:/Users/saulo/Desktop/Mestrado/Redes de CPS/Artigo - Português/main.tex" "main.pdf" "main" 1796303404.27656 0
   "C:/Users/saulo/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1796127343 362143 477cd7a37e1960f841bcb52db1165564 ""
   "C:/Users/saulo/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1766954617 13333488 02d6ab95453267b18c537d39c89ff0e2 ""
   "C:/Users/saulo/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc" 1458473887 4993 80dc9bab7f31fb78a000ccfed0e27cab ""
@@ -267,11 +267,11 @@
   "Figures/arch7.png" 1796302487 112282 9f0c0f687c9a39e50a2cae775f829337 ""
   "Figures/arch8.png" 1796302487 117013 2f754ae6bab87e694aaf2f6db54211ac ""
   "IEEEtran.cls" 1796302487 281957 5b2e4fa15b0f7eabb840ebf67df4c0f7 ""
-  "c:/Users/saulo/Desktop/Mestrado/Redes de CPS/Artigo - Português/main.tex" 1796302844 155198 f7fd56c5be64e37900570f71d5deb67f ""
-  "main.aux" 1796302863 49166 141dd57411dacdb9f420e2f9dd62b954 "pdflatex"
-  "main.bbl" 1796302860 19332 41590b73e25fb5690808e51e2fe54e68 "bibtex main"
-  "main.out" 1796302863 11187 71eb8938286b667507dfd3ee9c44b649 "pdflatex"
-  "main.tex" 1796302844 155198 f7fd56c5be64e37900570f71d5deb67f ""
+  "c:/Users/saulo/Desktop/Mestrado/Redes de CPS/Artigo - Português/main.tex" 1796303392 155499 8f539a25118e51a61a554ace849e0c5f ""
+  "main.aux" 1796303403 49166 8d7e57132987745b32b5df41cde474d3 "pdflatex"
+  "main.bbl" 1796303398 19332 41590b73e25fb5690808e51e2fe54e68 "bibtex main"
+  "main.out" 1796303403 11187 52c96ed6b2088dcc4213dd928b5512fb "pdflatex"
+  "main.tex" 1796303392 155499 8f539a25118e51a61a554ace849e0c5f ""
   (generated)
   "main.aux"
   "main.log"
