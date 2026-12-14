@@ -1,9 +1,3 @@
-Aqui está o material completo em formato Markdown (`.md`). Ele está dividido em duas partes: o **Prompt de Instrução** (que você usará para configurar a IA) e o **Template de Extração** (o formato exato em que a IA deverá devolver as informações). 
-
-Este material foi desenhado para ser rigoroso e alinhado com a taxonomia **RC-SCF** apresentada no seu PDF.
-
----
-
 # 📄 Prompt para Extração de Dados (Copie e cole no seu LLM)
 
 **Contexto:** Você é um pesquisador especialista em Sistemas Multi-Robôs (MRS) e no Contínuo Ciber-Físico. Sua tarefa é ler o texto de um artigo científico fornecido e extrair informações estruturadas de acordo com a taxonomia **RC-SCF** (Robot, Communication, Scope, Decision, Cyber-Physical Continuum).
